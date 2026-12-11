@@ -1,0 +1,49 @@
+# CronWitness
+
+Checks that scheduled jobs did their work, not only that they exited with zero.
+
+## The problem
+
+A nightly export hits an empty table, writes a zero-byte file and exits 0. Kubernetes marks the Job complete and every
+dashboard stays green. Monitoring usually watches for missed and failed runs, not for what the job was supposed to
+produce, so silent failures are found by whoever needed the data.
+
+## What makes it different
+
+- Jobs declare what they should produce, and CronWitness checks it after every run
+- Built-in checks for SQL results, object storage files, HTTP endpoints and data freshness
+- Compares each run with that job's own history, so a 90% drop in rows stands out
+- Works without changing the job's image or code
+- Results appear in the cluster status, in metrics and in Headlamp
+
+## Status
+
+Planning. No code yet, so everything above describes the goal. The tasks for each milestone are in
+[docs/roadmap.md](docs/roadmap.md).
+
+| Milestone | Target | Result |
+| --- | --- | --- |
+| M1 MVP: confirm one job | 2027-08-15 | A job that exits 0 with no output is reported as contradicted. |
+| M2 Missed, late and stuck runs | 2027-08-29 | Every way a schedule can go wrong. |
+| M3 History and anomalies | 2027-09-12 | Compare each run with the ones before it. |
+| M4 Headlamp plugin and alerts | 2027-09-26 | See it where you already look at the cluster. |
+| M5 Packaging and v1.0.0 | 2027-10-10 | Someone else can install it from Artifact Hub. |
+
+## Stack
+
+Python 3.13, FastAPI, Kopf, Pydantic, SQLAlchemy, Alembic, TimescaleDB, uv, TypeScript, React, Headlamp plugin SDK,
+Helm, kind, GitHub Actions.
+
+Planned [Artifact Hub](https://artifacthub.io) listings: Helm chart, Headlamp plugin.
+
+## Out of scope
+
+Scheduling or running jobs, replacing workflow engines, log storage, general pod monitoring.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Report security problems as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[Apache-2.0](LICENSE).
