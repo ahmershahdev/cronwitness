@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-kubectl apply -f deploy/crds/cronwitness.ahmershah.dev_witnesses.yaml
+kubectl apply -f charts/cronwitness/crds/cronwitness.ahmershah.dev_witnesses.yaml
 kubectl wait --for=condition=Established --timeout=60s crd/witnesses.cronwitness.ahmershah.dev
 
 witness() {
