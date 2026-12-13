@@ -26,6 +26,7 @@ GRANT SELECT ON export_rows TO export_reader;
 SQL
 kubectl create secret generic export-reader \
   --from-literal=dsn='host=demo-postgres dbname=postgres user=export_reader'
+kubectl label secret export-reader cronwitness.ahmershah.dev/check-type=postgres
 
 helm upgrade --install cronwitness charts/cronwitness --wait --timeout 120s \
   --set image.repository=cronwitness --set image.tag=demo --set image.pullPolicy=Never \

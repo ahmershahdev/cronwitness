@@ -44,5 +44,5 @@ spec:
         name: export-reader
         key: dsn
       config:
-        table: public.export_rows
+        table: export_rows
         minRows: 1
