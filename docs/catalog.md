@@ -1,7 +1,8 @@
 # Artifact Hub catalog
 
-The Helm chart is published to an OCI repository. The Headlamp metadata points to the v1.0.0 release archive
-and its SHA-256 checksum.
+The Helm chart is published to an OCI repository. Headlamp metadata points to its versioned release archive
+and its SHA-256 checksum. From v1.0.1, the chart has a Sigstore signature and the plugin has a downloadable
+Sigstore verification bundle.
 
 | Artifact Hub listing | Repository URL | Branch |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 Checks that scheduled jobs did their work, not only that they exited with zero.
 
-[v1.0.0 release](https://github.com/ahmershahdev/cronwitness/releases/tag/v1.0.0) · [Installation](docs/install.md)
+[Latest release](https://github.com/ahmershahdev/cronwitness/releases/latest) · [Installation](docs/install.md)
 
 ## The problem
 
