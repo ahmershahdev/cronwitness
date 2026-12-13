@@ -42,7 +42,18 @@ def test_timescale_history_is_deduplicated_and_scoped() -> None:
             healthy
         ]
         assert store.history(identity.uid, before=datetime.fromisoformat(finished)) == []
+        assert (
+            store.history(
+                identity.uid,
+                before=datetime.fromisoformat(finished),
+                before_job_uid=healthy["jobUid"],
+            )
+            == []
+        )
         assert store.history(str(uuid4())) == []
+        latest = store.latest_witnesses(namespace="exports", limit=1)
+        assert latest[0].identity == identity
+        assert latest[0].run == healthy
         with engine.connect() as connection:
             assert connection.scalar(
                 text(
