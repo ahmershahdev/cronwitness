@@ -59,6 +59,7 @@ def build(output: Path, base: str) -> None:
         "image": host + logo,
         "sameAs": [REPOSITORY],
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "author": {"@type": "Person", "name": "Syed Ahmer Shah", "url": "https://ahmershah.dev"},
         "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD"},
     }
     pages = [

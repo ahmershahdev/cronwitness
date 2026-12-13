@@ -120,6 +120,9 @@ pre {
   color: var(--muted);
   font-size: .9rem;
 }
+.footer p { margin: 0; }
+.footer .maintainer { margin-inline-start: auto; }
+.copyright { flex-basis: 100%; }
 
 @supports not (scrollbar-width: thin) {
   ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -134,6 +137,7 @@ pre {
 }
 @media (max-width: 52rem) {
   .hero, .cards { grid-template-columns: 1fr; }
+  .footer .maintainer { margin-inline-start: 0; }
 }
 @media (max-width: 28rem) {
   .wrap { width: calc(100% - 2rem); }

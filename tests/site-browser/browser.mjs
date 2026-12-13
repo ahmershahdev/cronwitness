@@ -40,6 +40,12 @@ try {
   assert.deepEqual(textStyles.headings, ["none", "none"]);
   assert.equal(textStyles.selection, "rgb(211, 196, 255)");
   assert.equal(textStyles.scrollbar, "thin");
+  const footer = page.getByRole("contentinfo");
+  assert.equal(await footer.getByRole("link", { name: "Syed Ahmer Shah" }).getAttribute("href"),
+    "https://ahmershah.dev");
+  assert.equal(await footer.getByRole("link", { name: "support@ahmershah.dev" }).getAttribute("href"),
+    "mailto:support@ahmershah.dev");
+  assert.match(await footer.innerText(), /© 2026 Syed Ahmer Shah/);
   const image = page.getByRole("img", { name: /Headlamp shows two completed exports/ });
   assert.ok(await image.evaluate(element => element.complete && element.naturalWidth > 0));
   assert.match(await page.getByRole("link", { name: "Browse the Helm chart" }).getAttribute("href"),
