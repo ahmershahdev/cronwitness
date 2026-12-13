@@ -45,6 +45,12 @@ After each Job finishes, the operator waits for the grace period and runs the ex
   connection string for a SELECT-only account. Connections verify the server's TLS certificate and hostname.
   Use `CRONWITNESS_MYSQL_CA_FILE` for a private CA. Store date-time values in UTC.
 
+To supply an individual check credential, set `secretKeyRef.name` and `secretKeyRef.key` on its expectation.
+Create the Secret in the Witness namespace and label it `cronwitness.ahmershah.dev/check-type` with the check type.
+Grant the operator `get` on those Secret names through `resourceNames` in a namespaced Role. The value is a
+connection string for SQL, JSON with `accessKeyId`, `secretAccessKey`, and optional `sessionToken` for S3, or JSON
+with the exact HTTPS `url` and a bearer `token` for HTTP.
+
 When several Jobs finish between polls, the operator checks the latest one. Earlier runs without a verdict are
 marked `Unverified` because the configured outputs can change between runs.
 

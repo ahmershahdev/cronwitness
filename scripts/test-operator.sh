@@ -12,13 +12,16 @@ stop_operator() {
 trap stop_operator EXIT
 
 start_operator() {
-  uv run --locked --no-build kopf run --standalone --namespace default -m cronwitness.operator.handlers &
+  env -u CRONWITNESS_POSTGRES_DSN \
+    uv run --locked --no-build kopf run --standalone --namespace default -m cronwitness.operator.handlers &
   operator_pid=$!
 }
 
 kubectl create cronjob test-export --image=busybox:1.37.0 --schedule='0 0 1 1 *' -- /bin/true
 kubectl patch cronjob test-export --type=merge -p '{"spec":{"suspend":true}}'
 cron_uid=$(kubectl get cronjob test-export -o jsonpath='{.metadata.uid}')
+kubectl create secret generic export-reader --from-literal="dsn=$CRONWITNESS_POSTGRES_DSN"
+kubectl label secret export-reader cronwitness.ahmershah.dev/check-type=postgres
 
 kubectl create -f - <<'YAML'
 apiVersion: cronwitness.ahmershah.dev/v1alpha1
@@ -30,6 +33,9 @@ spec:
   expectations:
     - name: rows
       type: postgres
+      secretKeyRef:
+        name: export-reader
+        key: dsn
       config:
         table: nightly_export
         minRows: 1
