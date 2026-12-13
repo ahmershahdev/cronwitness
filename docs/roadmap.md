@@ -38,7 +38,7 @@ Target: 2027-09-12. Compare each run with the ones before it.
 
 Target: 2027-09-26. See it where you already look at the cluster.
 
-- [ ] Headlamp plugin: list of witnessed jobs with the latest verdict
+- [x] Headlamp plugin: list of witnessed jobs with the latest verdict
 - [ ] Job page with run history, output trend and check details
 - [ ] A panel on the built-in CronJob page
 - [ ] Prometheus metrics and alert rules

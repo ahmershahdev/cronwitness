@@ -1,0 +1,52 @@
+import { registerRoute, registerSidebarEntry } from '@kinvolk/headlamp-plugin/lib';
+import { SectionBox, Table } from '@kinvolk/headlamp-plugin/lib/CommonComponents';
+import type { TableColumn } from '@kinvolk/headlamp-plugin/lib/CommonComponents';
+import { Alert, LinearProgress, Typography } from '@mui/material';
+import React from 'react';
+import { witnessRows } from './model';
+import type { WitnessRow } from './model';
+import { Witness } from './witness';
+
+const columns: TableColumn<WitnessRow>[] = [
+  { header: 'CronJob', accessorKey: 'cronJob' },
+  { header: 'Namespace', accessorKey: 'namespace' },
+  { header: 'Witness', accessorKey: 'name' },
+  { header: 'Latest verdict', accessorKey: 'verdict' },
+];
+
+function WitnessTable() {
+  const [witnesses, error] = Witness.useList();
+  if (error) {
+    return <Alert severity="error">Could not load Witness resources.</Alert>;
+  }
+  if (!witnesses) {
+    return <LinearProgress aria-label="Loading witnessed CronJobs" />;
+  }
+  if (!witnesses.length) {
+    return <Typography>No Witness resources in this cluster.</Typography>;
+  }
+  return (
+    <Table
+      columns={columns}
+      data={witnessRows(witnesses.map(witness => witness.jsonData))}
+      enableRowSelection={false}
+    />
+  );
+}
+
+function WitnessList() {
+  return (
+    <SectionBox title="Witnessed CronJobs">
+      <WitnessTable />
+    </SectionBox>
+  );
+}
+
+registerSidebarEntry({
+  parent: null,
+  name: 'cronwitness',
+  label: 'CronWitness',
+  url: '/cronwitness',
+  icon: 'mdi:clipboard-check-outline',
+});
+registerRoute({ path: '/cronwitness', sidebar: 'cronwitness', exact: true, component: WitnessList });

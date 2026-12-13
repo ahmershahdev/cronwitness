@@ -81,6 +81,9 @@ The live schema is available at `/openapi.json` and checked in as [OpenAPI JSON]
 
 The [fixture accuracy report](docs/accuracy.md) shows how verdicts compare with a labelled synthetic export workload.
 
+The Headlamp plugin adds **CronWitness** to the cluster sidebar. It lists witnessed CronJobs and their latest verdicts
+using the signed-in user's Kubernetes permissions. Build it from `headlamp/` with `npm ci` and `npm run build`.
+
 | Milestone | Target | Result |
 | --- | --- | --- |
 | M1 MVP: confirm one job | 2027-08-15 | A job that exits 0 with no output is reported as contradicted. |
