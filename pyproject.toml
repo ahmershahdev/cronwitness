@@ -7,10 +7,12 @@ requires-python = ">=3.13,<3.14"
 license = "Apache-2.0"
 dependencies = [
     "aiobotocore>=3.10.0",
+    "croniter>=7.0.0",
     "kopf>=1.45.2",
     "kubernetes>=37.0.3",
     "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",
+    "tzdata>=2026.6",
 ]
 
 [build-system]
@@ -18,7 +20,7 @@ requires = ["uv_build>=0.13.15,<0.14"]
 build-backend = "uv_build"
 
 [dependency-groups]
-dev = ["mypy>=2.4.1", "pytest>=9.2.0", "ruff>=0.17.7"]
+dev = ["mypy>=2.4.1", "pytest>=9.2.0", "ruff>=0.17.7", "types-croniter>=6.2.4.20261122"]
 
 [tool.ruff]
 line-length = 100
