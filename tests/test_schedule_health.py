@@ -1,7 +1,14 @@
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from json import dumps, loads
+from typing import cast
 
-from cronwitness.operator.schedule_health import ScheduledJob, SchedulePolicy, inspect_schedule
+from cronwitness.operator.schedule_health import (
+    ScheduledJob,
+    SchedulePolicy,
+    ScheduleStatus,
+    inspect_schedule,
+)
 
 FIRST = datetime(2026, 12, 13, 2, tzinfo=UTC)
 SECOND = FIRST + timedelta(minutes=2)
@@ -52,3 +59,26 @@ def test_schedule_edits_discard_pending_slots() -> None:
     result = inspect_schedule(updated, [], FIRST, SECOND, pending)
     assert result["pending"] == []
     assert result["findings"] == []
+
+
+def test_replays_schedule_after_controller_downtime() -> None:
+    since = FIRST + timedelta(seconds=10)
+    before = inspect_schedule(POLICY, [], since, FIRST + timedelta(minutes=1))
+    persisted = cast(ScheduleStatus, loads(dumps(before)))
+    job = ScheduledJob(
+        "finished-while-offline",
+        SECOND,
+        SECOND + timedelta(seconds=3),
+        SECOND + timedelta(seconds=20),
+    )
+    restarted_at = FIRST + timedelta(minutes=8, seconds=45)
+    restarted = inspect_schedule(POLICY, [job], since, restarted_at, persisted)
+
+    assert [item["type"] for item in restarted["findings"]] == ["Missed"] * 3
+    assert [item["scheduledAt"] for item in restarted["findings"]] == [
+        (FIRST + timedelta(minutes=minute)).isoformat() for minute in (4, 6, 8)
+    ]
+    unchanged = inspect_schedule(
+        POLICY, [job], since, restarted_at + timedelta(seconds=5), restarted
+    )
+    assert restarted["findings"] == unchanged["findings"]
