@@ -55,4 +55,4 @@ Target: 2027-10-10. Someone else can install it from Artifact Hub.
 - [x] Guide for writing a custom check, with a working example
 - [x] kind demo with a healthy job and a silently broken one
 - [x] v1.0.0 release
-- [ ] Artifact Hub listings
+- [x] Artifact Hub listings
