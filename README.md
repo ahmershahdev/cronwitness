@@ -18,8 +18,13 @@ produce, so silent failures are found by whoever needed the data.
 
 ## Status
 
-Development has started with a Python 3.13 package and CI. The features above describe the goal. Milestone tasks are in
-[docs/roadmap.md](docs/roadmap.md).
+Kubernetes can validate namespaced `Witness` resources in the `cronwitness.ahmershah.dev/v1alpha1` API. The operator is
+in development. Milestone tasks are in [docs/roadmap.md](docs/roadmap.md).
+
+Install the resource definition on a development cluster with
+`kubectl apply -f deploy/crds/cronwitness.ahmershah.dev_witnesses.yaml`. A Witness references a CronJob in its own
+namespace by `spec.cronJobName`. Each entry in `spec.expectations` has a unique name, plugin type, and plugin
+configuration. The timeout defaults to 10 seconds and the run's grace period defaults to zero.
 
 | Milestone | Target | Result |
 | --- | --- | --- |
