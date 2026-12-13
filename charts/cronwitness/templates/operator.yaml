@@ -17,12 +17,30 @@ spec:
         app.kubernetes.io/instance: {{ .Release.Name }}
     spec:
       serviceAccountName: {{ .Release.Name }}
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
         runAsGroup: 10001
         seccompProfile:
           type: RuntimeDefault
+      volumes:
+        - name: kube-api-access
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  expirationSeconds: 3600
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+              - downwardAPI:
+                  items:
+                    - path: namespace
+                      fieldRef:
+                        fieldPath: metadata.namespace
       containers:
         - name: operator
           image: {{ printf "%s:%s" .Values.image.repository (default .Chart.AppVersion .Values.image.tag) | quote }}
@@ -48,6 +66,17 @@ spec:
               path: /healthz
               port: health
             periodSeconds: 5
+          resources:
+            requests:
+              cpu: {{ .Values.operator.resources.cpuRequest | quote }}
+              memory: {{ .Values.operator.resources.memoryRequest | quote }}
+              ephemeral-storage: {{ .Values.operator.resources.storageRequest | quote }}
+            limits:
+              memory: {{ .Values.operator.resources.memoryLimit | quote }}
+          volumeMounts:
+            - name: kube-api-access
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

@@ -17,7 +17,7 @@
     "operator": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["secretNames", "envFromSecret"],
+      "required": ["secretNames", "envFromSecret", "resources"],
       "properties": {
         "secretNames": {
           "type": "array",
@@ -26,6 +26,17 @@
         },
         "envFromSecret": {
           "anyOf": [{"const": ""}, {"$ref": "#/definitions/secretName"}]
+        },
+        "resources": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cpuRequest", "memoryRequest", "memoryLimit", "storageRequest"],
+          "properties": {
+            "cpuRequest": {"type": "string", "minLength": 1},
+            "memoryRequest": {"type": "string", "minLength": 1},
+            "memoryLimit": {"type": "string", "minLength": 1},
+            "storageRequest": {"type": "string", "minLength": 1}
+          }
         }
       }
     }
