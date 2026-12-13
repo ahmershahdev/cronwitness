@@ -5,10 +5,28 @@ type: application
 version: 1.0.0
 appVersion: "1.0.0"
 home: https://github.com/ahmershahdev/cronwitness
+icon: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-logo.png
 sources:
   - https://github.com/ahmershahdev/cronwitness
+keywords:
+  - cronjob
+  - monitoring
+  - observability
 annotations:
   artifacthub.io/license: Apache-2.0
+  artifacthub.io/operator: "true"
+  artifacthub.io/links: |
+    - name: Installation guide
+      url: https://github.com/ahmershahdev/cronwitness/blob/main/docs/install.md
+    - name: Headlamp plugin
+      url: https://artifacthub.io/packages/headlamp/cronwitness-headlamp/cronwitness
+    - name: support
+      url: https://github.com/ahmershahdev/cronwitness/issues
+  artifacthub.io/screenshots: |
+    - title: CronWitness verdicts in the companion Headlamp plugin
+      url: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-witnesses.png
+    - title: Run history with a completed job whose export failed verification
+      url: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-run-history.png
   artifacthub.io/images: |
     - name: cronwitness
       image: ghcr.io/ahmershahdev/cronwitness:1.0.0

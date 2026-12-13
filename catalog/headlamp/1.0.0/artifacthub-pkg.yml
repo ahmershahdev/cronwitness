@@ -5,6 +5,23 @@ createdAt: "2026-12-13T14:03:18Z"
 description: View CronWitness verdicts, run history and output measurements in Headlamp.
 license: Apache-2.0
 homeURL: https://github.com/ahmershahdev/cronwitness
+logoURL: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-logo.png
+keywords:
+  - cronjob
+  - headlamp
+  - observability
+links:
+  - name: Helm chart
+    url: https://artifacthub.io/packages/helm/cronwitness/cronwitness
+  - name: Installation guide
+    url: https://github.com/ahmershahdev/cronwitness/blob/main/docs/headlamp.md
+  - name: Source
+    url: https://github.com/ahmershahdev/cronwitness
+screenshots:
+  - title: Witnessed CronJobs and their latest verdicts
+    url: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-witnesses.png
+  - title: Output measurements, run history and check details
+    url: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-run-history.png
 annotations:
   headlamp/plugin/archive-url: "https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.0/cronwitness-1.0.0.tar.gz"
   headlamp/plugin/archive-checksum: "sha256:f470fbfa5e862d408d139df9c33027949777d65f06f4a545a94e24dad2ee98c5"
