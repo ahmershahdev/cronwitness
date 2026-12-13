@@ -42,7 +42,7 @@ Target: 2027-09-26. See it where you already look at the cluster.
 - [x] Job page with run history, output trend and check details
 - [x] A panel on the built-in CronJob page
 - [x] Prometheus metrics and alert rules
-- [ ] Webhook notifications on a changed verdict
+- [x] Webhook notifications on a changed verdict
 - [ ] Component tests and a browser run against kind
 
 ## M5 Packaging and v1.0.0
