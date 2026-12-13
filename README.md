@@ -18,7 +18,7 @@ produce, so silent failures are found by whoever needed the data.
 
 ## Status
 
-Planning. No code yet, so everything above describes the goal. The tasks for each milestone are in
+Development has started with a Python 3.13 package and CI. The features above describe the goal. Milestone tasks are in
 [docs/roadmap.md](docs/roadmap.md).
 
 | Milestone | Target | Result |
