@@ -1,0 +1,11 @@
+apiVersion: cronwitness.ahmershah.dev/v1alpha1
+kind: Witness
+metadata:
+  name: nightly-export
+spec:
+  cronJobName: nightly-export
+  expectations:
+    - name: exported-rows
+      type: report-manifest
+      config:
+        minRows: 10

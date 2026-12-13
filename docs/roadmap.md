@@ -52,6 +52,6 @@ Target: 2027-10-10. Someone else can install it from Artifact Hub.
 - [x] Helm chart with a values schema and least-privilege RBAC
 - [x] Signed multi-arch images with an SBOM
 - [x] Packaged Headlamp plugin with a checksum
-- [ ] Guide for writing a custom check, with a working example
+- [x] Guide for writing a custom check, with a working example
 - [ ] kind demo with a healthy job and a silently broken one
 - [ ] Artifact Hub listings and the v1.0.0 release
