@@ -28,7 +28,7 @@ Target: 2027-08-29. Every way a schedule can go wrong.
 
 Target: 2027-09-12. Compare each run with the ones before it.
 
-- [ ] TimescaleDB store with migrations and retention
+- [x] TimescaleDB store with migrations and retention
 - [ ] Duration and output baselines per job
 - [ ] Explainable anomaly verdicts with the numbers shown
 - [ ] FastAPI service with typed models, pagination and an OpenAPI document

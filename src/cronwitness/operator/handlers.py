@@ -21,6 +21,7 @@ from cronwitness.operator.schedule_health import (
     inspect_schedule,
 )
 from cronwitness.operator.verification import verify_runs
+from cronwitness.store.database import RunStore, WitnessIdentity, database_engine
 
 GROUP = "cronwitness.ahmershah.dev"
 VERSION = "v1alpha1"
@@ -47,6 +48,15 @@ def configure(memo: kopf.Memo, **_: object) -> None:
     api = client.ApiClient(configuration)
     memo.batch = client.BatchV1Api(api)
     memo.core = client.CoreV1Api(api)
+    store_dsn = os.environ.get("CRONWITNESS_STORE_DSN")
+    memo.run_store = RunStore(database_engine(store_dsn)) if store_dsn else None
+
+
+@kopf.on.cleanup()
+def close_store(memo: kopf.Memo, **_: object) -> None:
+    store: RunStore | None = memo.get("run_store")
+    if store is not None:
+        store.engine.dispose()
 
 
 def list_jobs(batch: client.BatchV1Api, namespace: str) -> Iterator[Job]:
@@ -142,6 +152,12 @@ def detect_runs(
         loop_factory=asyncio.SelectorEventLoop,
     )
     if runs != previous:
+        store: RunStore | None = memo.run_store
+        if store is not None:
+            witness = WitnessIdentity(
+                body.meta["uid"], namespace, body.meta["name"], spec["cronJobName"]
+            )
+            runs = store.save(witness, runs)
         patch.status["runs"] = runs
     reported = {run["jobUid"] for run in previous if "verdict" in run}
     for run in runs:
