@@ -1,7 +1,7 @@
 import os
 from collections.abc import Mapping
 from datetime import UTC, datetime
-from ssl import create_default_context
+from ssl import CERT_REQUIRED, create_default_context
 from urllib.parse import unquote, urlsplit
 
 from asyncmy import connect
@@ -37,6 +37,9 @@ async def mysql(config: Mapping[str, object], context: CheckContext) -> Observat
         if settings.timestamp_column
         else "NULL"
     )
+    tls = create_default_context(cafile=os.environ.get("CRONWITNESS_MYSQL_CA_FILE"))
+    tls.verify_mode = CERT_REQUIRED
+    tls.check_hostname = True
     async with (
         connect(
             host=dsn.hostname,
@@ -44,7 +47,7 @@ async def mysql(config: Mapping[str, object], context: CheckContext) -> Observat
             user=unquote(dsn.username),
             password=unquote(dsn.password or ""),
             database=unquote(dsn.path[1:]),
-            ssl=create_default_context(cafile=os.environ.get("CRONWITNESS_MYSQL_CA_FILE")),
+            ssl=tls,
             connect_timeout=context.timeout_seconds,
         ) as connection,
         connection.cursor() as cursor,
