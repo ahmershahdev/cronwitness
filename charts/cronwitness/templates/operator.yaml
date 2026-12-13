@@ -43,7 +43,7 @@ spec:
                         fieldPath: metadata.namespace
       containers:
         - name: operator
-          image: {{ printf "%s:%s" .Values.image.repository (default .Chart.AppVersion .Values.image.tag) | quote }}
+          image: {{ include "cronwitness.image" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           args:
             - kopf
@@ -58,9 +58,22 @@ spec:
             - secretRef:
                 name: {{ . | quote }}
           {{- end }}
+          env:
+            - name: CRONWITNESS_STATIC_DISCOVERY
+              value: "true"
+            {{- if .Values.metrics.enabled }}
+            - name: CRONWITNESS_METRICS_ADDR
+              value: 0.0.0.0
+            - name: CRONWITNESS_METRICS_PORT
+              value: "9090"
+            {{- end }}
           ports:
             - name: health
               containerPort: 8081
+            {{- if .Values.metrics.enabled }}
+            - name: metrics
+              containerPort: 9090
+            {{- end }}
           readinessProbe:
             httpGet:
               path: /healthz

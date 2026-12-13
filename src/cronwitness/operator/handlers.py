@@ -35,7 +35,9 @@ PLURAL = "witnesses"
 
 
 @kopf.on.startup()
-def configure(memo: kopf.Memo, **_: object) -> None:
+def configure(memo: kopf.Memo, settings: kopf.OperatorSettings, **_: object) -> None:
+    if os.environ.get("CRONWITNESS_STATIC_DISCOVERY") == "true":
+        settings.scanning.disabled = True
     for name in (
         "aiobotocore",
         "asyncmy",

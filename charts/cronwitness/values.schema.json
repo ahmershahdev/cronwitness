@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
   "additionalProperties": false,
-  "required": ["image", "operator"],
+  "required": ["image", "operator", "history", "metrics"],
   "properties": {
     "image": {
       "type": "object",
@@ -24,9 +24,7 @@
           "uniqueItems": true,
           "items": {"$ref": "#/definitions/secretName"}
         },
-        "envFromSecret": {
-          "anyOf": [{"const": ""}, {"$ref": "#/definitions/secretName"}]
-        },
+        "envFromSecret": {"$ref": "#/definitions/optionalSecret"},
         "resources": {
           "type": "object",
           "additionalProperties": false,
@@ -39,9 +37,29 @@
           }
         }
       }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apiSecret", "migrationSecret"],
+      "properties": {
+        "apiSecret": {"$ref": "#/definitions/optionalSecret"},
+        "migrationSecret": {"$ref": "#/definitions/optionalSecret"}
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {"type": "boolean"}
+      }
     }
   },
   "definitions": {
+    "optionalSecret": {
+      "anyOf": [{"const": ""}, {"$ref": "#/definitions/secretName"}]
+    },
     "secretName": {
       "type": "string",
       "maxLength": 253,

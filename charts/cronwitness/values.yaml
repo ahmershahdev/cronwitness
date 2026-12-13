@@ -10,3 +10,8 @@ operator:
     memoryRequest: 96Mi
     memoryLimit: 256Mi
     storageRequest: 32Mi
+history:
+  apiSecret: ""
+  migrationSecret: ""
+metrics:
+  enabled: false
