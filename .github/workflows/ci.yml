@@ -14,6 +14,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      timescale:
+        image: timescale/timescaledb:2.32.3-pg18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432/tcp
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+      - run: uv sync --locked --no-build
+      - run: uv run --locked --no-build alembic upgrade head
+        env:
+          CRONWITNESS_STORE_DSN: postgresql://postgres@127.0.0.1:${{ job.services.timescale.ports['5432'] }}/postgres
+      - run: uv run --locked --no-build pytest tests/test_store.py
+        env:
+          CRONWITNESS_TEST_STORE_DSN: postgresql://postgres@127.0.0.1:${{ job.services.timescale.ports['5432'] }}/postgres
+
   kubernetes:
     runs-on: ubuntu-latest
     timeout-minutes: 10
