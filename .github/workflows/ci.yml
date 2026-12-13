@@ -124,6 +124,10 @@ jobs:
         with:
           globs: ""
       - uses: docker://rhysd/actionlint:1.7.12
+      - name: Validate Prometheus alert rules
+        run: >-
+          docker run --rm --volume "$PWD/monitoring:/rules:ro" --entrypoint /bin/promtool
+          prom/prometheus:v3.17.0 check rules /rules/alerts.yaml
 
   pr-rules:
     if: github.event_name == 'pull_request'

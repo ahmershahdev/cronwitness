@@ -14,6 +14,7 @@ dependencies = [
     "httpx>=0.29.0",
     "kopf>=1.45.2",
     "kubernetes>=37.0.3",
+    "prometheus-client>=0.26.0",
     "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",
     "sqlalchemy>=2.1.10",
