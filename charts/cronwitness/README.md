@@ -40,4 +40,9 @@ history and the measurements behind each verdict.
 See the [installation guide](https://github.com/ahmershahdev/cronwitness/blob/main/docs/install.md) for history,
 metrics and scoped access to credentials.
 
+## Release notes
+
+Chart v1.0.3 installs CronWitness v1.0.2. This release hardens history response caching and updates the package
+documentation. [Release notes and downloads](https://github.com/ahmershahdev/cronwitness/releases/tag/v1.0.2)
+
 [run-history]: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-run-history.png

@@ -2,8 +2,8 @@ apiVersion: v2
 name: cronwitness
 description: Verify the output of scheduled Kubernetes jobs
 type: application
-version: 1.0.2
-appVersion: "1.0.1"
+version: 1.0.3
+appVersion: "1.0.2"
 home: https://github.com/ahmershahdev/cronwitness
 icon: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-logo.png
 sources:
@@ -14,6 +14,11 @@ keywords:
   - observability
 annotations:
   artifacthub.io/license: Apache-2.0
+  artifacthub.io/changes: |
+    - kind: security
+      description: Use CronWitness v1.0.2 with private, non-storable history responses.
+    - kind: changed
+      description: Update installation, signature verification and troubleshooting links.
   artifacthub.io/operator: "true"
   artifacthub.io/links: |
     - name: Installation guide
@@ -29,4 +34,4 @@ annotations:
       url: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-run-history.png
   artifacthub.io/images: |
     - name: cronwitness
-      image: ghcr.io/ahmershahdev/cronwitness:1.0.1
+      image: ghcr.io/ahmershahdev/cronwitness:1.0.2

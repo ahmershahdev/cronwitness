@@ -1,6 +1,6 @@
 {
   "name": "cronwitness",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "See CronWitness verification results in Headlamp",
   "license": "Apache-2.0",
   "private": true,

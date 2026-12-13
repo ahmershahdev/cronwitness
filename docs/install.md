@@ -4,18 +4,19 @@ The Helm chart installs the Witness CRD and one operator in the release namespac
 
 ```sh
 helm upgrade --install cronwitness oci://ghcr.io/ahmershahdev/charts/cronwitness \
-  --version 1.0.2 --namespace default --wait
+  --version 1.0.3 --namespace default --wait
 ```
 
-To verify the v1.0.2 chart's Sigstore signature with Cosign, check the identity of the GitHub Actions release
-workflow on the main branch.
+Verify the chart with Cosign and the identity of the GitHub Actions workflow that published it. Chart v1.0.3
+was published from the CronWitness v1.0.2 release workflow.
 
 ```sh
 version=1.0.2
+chart_version=1.0.3
 workflow=https://github.com/ahmershahdev/cronwitness/.github/workflows/release-packages.yml
-cosign verify --certificate-identity "$workflow@refs/heads/main" \
+cosign verify --certificate-identity "$workflow@refs/tags/v$version" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  "ghcr.io/ahmershahdev/charts/cronwitness:$version"
+  "ghcr.io/ahmershahdev/charts/cronwitness:$chart_version"
 ```
 
 On a development checkout, build the image locally and load it into a running kind cluster.
