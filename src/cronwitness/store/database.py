@@ -95,12 +95,29 @@ class RunStore:
             for run in runs
         ]
 
-    def history(self, witness_uid: str, *, limit: int = 100) -> list[Run]:
+    def history(
+        self,
+        witness_uid: str,
+        *,
+        limit: int = 100,
+        before: datetime | None = None,
+        cron_job_uid: str | None = None,
+        confirmed_only: bool = False,
+    ) -> list[Run]:
         query = (
             select(RUNS.c.result)
             .where(RUNS.c.witness_uid == witness_uid)
             .order_by(RUNS.c.finished_at.desc(), RUNS.c.job_uid.desc())
             .limit(limit)
         )
+        if before is not None:
+            query = query.where(RUNS.c.finished_at < before)
+        if cron_job_uid is not None:
+            query = query.where(RUNS.c.cron_job_uid == cron_job_uid)
+        if confirmed_only:
+            query = query.where(
+                RUNS.c.result["verdict"].astext == "Confirmed",
+                RUNS.c.result["kubernetesOutcome"].astext == "Complete",
+            )
         with self.engine.connect() as connection:
             return [cast(Run, result) for result in connection.scalars(query)]

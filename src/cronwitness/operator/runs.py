@@ -45,6 +45,12 @@ class NamedCheckResult(TypedDict):
     measurements: dict[str, Measurement]
 
 
+class Baseline(TypedDict):
+    samples: int
+    median: float
+    medianAbsoluteDeviation: float
+
+
 class Run(TypedDict):
     jobName: str
     jobUid: str
@@ -55,6 +61,8 @@ class Run(TypedDict):
     verdict: NotRequired[Verdict]
     checks: NotRequired[list[NamedCheckResult]]
     verificationNote: NotRequired[str]
+    witnessGeneration: NotRequired[int]
+    baselines: NotRequired[dict[str, Baseline]]
 
 
 def owned_by(job: Job, cron_job_uid: str) -> bool:
