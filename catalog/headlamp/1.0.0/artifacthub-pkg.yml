@@ -1,0 +1,12 @@
+name: cronwitness
+displayName: CronWitness
+version: "1.0.0"
+createdAt: "2026-12-13T14:03:18Z"
+description: View CronWitness verdicts, run history and output measurements in Headlamp.
+license: Apache-2.0
+homeURL: https://github.com/ahmershahdev/cronwitness
+annotations:
+  headlamp/plugin/archive-url: "https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.0/cronwitness-1.0.0.tar.gz"
+  headlamp/plugin/archive-checksum: "sha256:f470fbfa5e862d408d139df9c33027949777d65f06f4a545a94e24dad2ee98c5"
+  headlamp/plugin/version-compat: "0.46.0"
+  headlamp/plugin/distro-compat: "in-cluster,web"
