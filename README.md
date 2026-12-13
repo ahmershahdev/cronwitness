@@ -83,6 +83,8 @@ The [fixture accuracy report](docs/accuracy.md) shows how verdicts compare with 
 
 The Headlamp plugin adds **CronWitness** to the cluster sidebar. It lists witnessed CronJobs and their latest verdicts
 using the signed-in user's Kubernetes permissions. Build it from `headlamp/` with `npm ci` and `npm run build`.
+Select a CronJob to view the recent runs in its Witness status, plot recorded numeric measurements, and inspect
+individual checks and anomalies.
 
 | Milestone | Target | Result |
 | --- | --- | --- |

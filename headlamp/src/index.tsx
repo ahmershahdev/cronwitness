@@ -1,14 +1,29 @@
-import { registerRoute, registerSidebarEntry } from '@kinvolk/headlamp-plugin/lib';
+import { registerRoute, registerSidebarEntry, Router } from '@kinvolk/headlamp-plugin/lib';
 import { SectionBox, Table } from '@kinvolk/headlamp-plugin/lib/CommonComponents';
 import type { TableColumn } from '@kinvolk/headlamp-plugin/lib/CommonComponents';
 import { Alert, LinearProgress, Typography } from '@mui/material';
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { WitnessDetails } from './history';
 import { witnessRows } from './model';
 import type { WitnessRow } from './model';
 import { Witness } from './witness';
 
 const columns: TableColumn<WitnessRow>[] = [
-  { header: 'CronJob', accessorKey: 'cronJob' },
+  {
+    header: 'CronJob',
+    accessorKey: 'cronJob',
+    Cell: ({ row: { original } }) => (
+      <Link
+        to={Router.createRouteURL('cronwitness-details', {
+          namespace: original.namespace,
+          name: original.name,
+        })}
+      >
+        {original.cronJob}
+      </Link>
+    ),
+  },
   { header: 'Namespace', accessorKey: 'namespace' },
   { header: 'Witness', accessorKey: 'name' },
   { header: 'Latest verdict', accessorKey: 'verdict' },
@@ -28,7 +43,7 @@ function WitnessTable() {
   return (
     <Table
       columns={columns}
-      data={witnessRows(witnesses.map(witness => witness.jsonData))}
+      data={witnessRows(witnesses.map((witness) => witness.jsonData))}
       enableRowSelection={false}
     />
   );
@@ -49,4 +64,15 @@ registerSidebarEntry({
   url: '/cronwitness',
   icon: 'mdi:clipboard-check-outline',
 });
-registerRoute({ path: '/cronwitness', sidebar: 'cronwitness', exact: true, component: WitnessList });
+registerRoute({
+  path: '/cronwitness',
+  sidebar: 'cronwitness',
+  exact: true,
+  component: WitnessList,
+});
+registerRoute({
+  path: '/cronwitness/:namespace/:name',
+  name: 'cronwitness-details',
+  sidebar: 'cronwitness',
+  component: WitnessDetails,
+});
