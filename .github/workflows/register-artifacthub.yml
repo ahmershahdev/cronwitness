@@ -1,0 +1,23 @@
+name: Register Artifact Hub repositories
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency: artifact-hub-registration
+
+jobs:
+  register:
+    if: github.repository == 'ahmershahdev/cronwitness' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Register the Helm chart and Headlamp plugin
+        env:
+          ARTIFACTHUB_API_KEY_ID: ${{ secrets.ARTIFACTHUB_API_KEY_ID }}
+          ARTIFACTHUB_API_KEY_SECRET: ${{ secrets.ARTIFACTHUB_API_KEY_SECRET }}
+        run: bash scripts/register-artifacthub.sh

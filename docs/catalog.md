@@ -9,3 +9,7 @@ and its SHA-256 checksum.
 | Headlamp plugins | `https://github.com/ahmershahdev/cronwitness/catalog/headlamp` | `main` |
 
 The [installation guide](install.md) and [Headlamp guide](headlamp.md) cover direct installation.
+
+The manual [registration workflow](../.github/workflows/register-artifacthub.yml) registers both repositories
+on the Artifact Hub account that owns the API key. It reads the repository Actions secrets
+`ARTIFACTHUB_API_KEY_ID` and `ARTIFACTHUB_API_KEY_SECRET` when run from `main`.
