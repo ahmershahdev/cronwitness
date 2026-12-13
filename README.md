@@ -91,6 +91,10 @@ Set `CRONWITNESS_METRICS_PORT` to enable the operator's Prometheus endpoint at `
 `127.0.0.1` unless `CRONWITNESS_METRICS_ADDR` is set. The [alert rules](monitoring/alerts.yaml) cover
 contradicted or doubtful output, unavailable checks, and missed schedules.
 
+Set `CRONWITNESS_WEBHOOK_URL` to receive verdict changes. The first recorded verdict establishes the starting state.
+Each change carries a stable `Idempotency-Key`; unsuccessful deliveries are retried. An optional bearer credential
+in `CRONWITNESS_WEBHOOK_TOKEN` requires an HTTPS endpoint.
+
 | Milestone | Target | Result |
 | --- | --- | --- |
 | M1 MVP: confirm one job | 2027-08-15 | A job that exits 0 with no output is reported as contradicted. |

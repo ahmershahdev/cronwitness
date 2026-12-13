@@ -12,6 +12,7 @@ from kubernetes import client, config
 from kubernetes.client.exceptions import ApiException
 from kubernetes.config.config_exception import ConfigException
 from prometheus_client import CollectorRegistry, start_http_server
+from pydantic import SecretStr
 
 from cronwitness.operator.credentials import read_secret
 from cronwitness.operator.metrics import RunMetrics
@@ -23,6 +24,7 @@ from cronwitness.operator.schedule_health import (
     inspect_schedule,
 )
 from cronwitness.operator.verification import verify_runs
+from cronwitness.operator.webhook import NotificationCursor, WebhookTarget, notify_change
 from cronwitness.store.database import RunStore, WitnessIdentity, database_engine
 from cronwitness.verdicts.anomalies import with_anomaly_verdict
 from cronwitness.verdicts.baselines import HISTORY_LIMIT, calculate_baselines
@@ -54,6 +56,10 @@ def configure(memo: kopf.Memo, **_: object) -> None:
     memo.core = client.CoreV1Api(api)
     store_dsn = os.environ.get("CRONWITNESS_STORE_DSN")
     memo.run_store = RunStore(database_engine(store_dsn)) if store_dsn else None
+    memo.webhook = None
+    if url := os.environ.get("CRONWITNESS_WEBHOOK_URL"):
+        token = os.environ.get("CRONWITNESS_WEBHOOK_TOKEN")
+        memo.webhook = WebhookTarget(url, SecretStr(token) if token else None)
     memo.metrics = None
     if metrics_port := os.environ.get("CRONWITNESS_METRICS_PORT"):
         registry = CollectorRegistry()
@@ -139,6 +145,7 @@ def detect_runs(
         raise
 
     previous = cast(list[Run], status.get("runs", []))
+    witness = WitnessIdentity(body.meta["uid"], namespace, body.meta["name"], spec["cronJobName"])
     cron_job_uid = cron_job.metadata.uid
     now = datetime.now(UTC)
     jobs = list(list_jobs(batch, namespace))
@@ -197,14 +204,19 @@ def detect_runs(
             run["baselines"] = calculate_baselines(run, history, generation)
             runs[index] = with_anomaly_verdict(run)
         if store is not None:
-            witness = WitnessIdentity(
-                body.meta["uid"], namespace, body.meta["name"], spec["cronJobName"]
-            )
             runs = store.save(witness, runs)
         patch.status["runs"] = runs
     metrics: RunMetrics | None = memo.metrics
     if metrics is not None:
         metrics.observe(namespace, body.meta["name"], runs, schedule)
+    webhook: WebhookTarget | None = memo.webhook
+    if webhook is not None:
+        cursor = cast(NotificationCursor | None, status.get("notificationCursor"))
+        delivered, delivery_error = notify_change(webhook, witness, runs, cursor)
+        if delivered != cursor:
+            patch.status["notificationCursor"] = delivered
+        if delivery_error != status.get("notificationError"):
+            patch.status["notificationError"] = delivery_error
     for run in runs:
         if (verdict := run.get("verdict")) and run["jobUid"] not in reported:
             message = f"Job {run['jobName']} completed with output verdict {verdict}"
