@@ -96,4 +96,4 @@ jobs:
             --certificate-oidc-issuer https://token.actions.githubusercontent.com "$reference"
           docker buildx imagetools inspect "$reference" --format '{{json .SBOM}}' \
             | jq -e 'all(.["linux/amd64"], .["linux/arm64"]; .SPDX.spdxVersion != null)'
-          echo "`$reference`" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "$reference" >> "$GITHUB_STEP_SUMMARY"
