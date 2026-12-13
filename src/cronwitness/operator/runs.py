@@ -51,6 +51,13 @@ class Baseline(TypedDict):
     medianAbsoluteDeviation: float
 
 
+class Anomaly(TypedDict):
+    metric: str
+    observed: float
+    expectedMin: float
+    expectedMax: float
+
+
 class Run(TypedDict):
     jobName: str
     jobUid: str
@@ -63,6 +70,7 @@ class Run(TypedDict):
     verificationNote: NotRequired[str]
     witnessGeneration: NotRequired[int]
     baselines: NotRequired[dict[str, Baseline]]
+    anomalies: NotRequired[list[Anomaly]]
 
 
 def owned_by(job: Job, cron_job_uid: str) -> bool:
