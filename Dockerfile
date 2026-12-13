@@ -14,6 +14,8 @@ FROM python
 LABEL org.opencontainers.image.source="https://github.com/ahmershahdev/cronwitness"
 WORKDIR /app
 ENV PATH="/app/.venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN groupadd --gid 10001 cronwitness \
+    && useradd --uid 10001 --gid 10001 --no-create-home --no-log-init --shell /usr/sbin/nologin cronwitness
 COPY --from=build /app/.venv .venv
 COPY alembic.ini ./
 COPY migrations/ migrations/
