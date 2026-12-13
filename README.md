@@ -43,8 +43,12 @@ After each Job finishes, the operator waits for the grace period and runs the ex
 When several Jobs finish between polls, the operator checks the latest one. Earlier runs without a verdict are
 marked `Unverified` because the configured outputs can change between runs.
 
-The Python schedule evaluator calculates expected run times from cron expressions, IANA time zones, and the
-CronJob suspend flag. Reporting schedule problems in Witness status is in development.
+The operator records missed, late, overlapping, and stuck runs in `status.schedule.findings` with reasons. It checks
+the CronJob schedule, time zone, suspend flag, starting deadline, and concurrency policy. On clusters where the
+controller uses a default time zone other than UTC, set `CRONWITNESS_DEFAULT_TIME_ZONE` to match it when CronJobs
+omit `spec.timeZone`. The operator uses a Job's scheduled timestamp annotation, available in Kubernetes 1.32 onward,
+and recovers up to 24 hours of schedule history. Set `lateAfterSeconds` or `stuckAfterSeconds` on the Witness
+to override the defaults of 60 and 3,600 seconds.
 
 | Milestone | Target | Result |
 | --- | --- | --- |

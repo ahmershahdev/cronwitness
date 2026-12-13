@@ -1,14 +1,22 @@
 import asyncio
+import os
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import cast
+from zoneinfo import ZoneInfoNotFoundError
 
 import kopf
 from kubernetes import client, config
 from kubernetes.client.exceptions import ApiException
 from kubernetes.config.config_exception import ConfigException
 
-from cronwitness.operator.runs import Job, Run, run_history
+from cronwitness.operator.runs import Job, Run, finished_run, owned_by, run_history
+from cronwitness.operator.schedule_health import (
+    ScheduledJob,
+    SchedulePolicy,
+    ScheduleStatus,
+    inspect_schedule,
+)
 from cronwitness.operator.verification import verify_runs
 
 GROUP = "cronwitness.ahmershah.dev"
@@ -39,6 +47,25 @@ def list_jobs(batch: client.BatchV1Api, namespace: str) -> Iterator[Job]:
             return
 
 
+def scheduled_jobs(jobs: list[Job], cron_uid: str) -> list[ScheduledJob]:
+    scheduled = []
+    for job in jobs:
+        created = job.metadata.created_at
+        stamp = job.metadata.annotations.get("batch.kubernetes.io/cronjob-scheduled-timestamp")
+        if created is None or stamp is None or not owned_by(job, cron_uid):
+            continue
+        try:
+            slot = datetime.fromisoformat(stamp)
+        except ValueError:
+            continue
+        if slot.utcoffset() is None:
+            continue
+        run = finished_run(job, cron_uid)
+        finished = datetime.fromisoformat(run["finishedAt"]) if run else None
+        scheduled.append(ScheduledJob(job.metadata.name, slot.astimezone(UTC), created, finished))
+    return scheduled
+
+
 @kopf.timer(GROUP, VERSION, PLURAL, interval=10)
 def detect_runs(
     body: kopf.Body,
@@ -63,9 +90,40 @@ def detect_runs(
 
     previous = cast(list[Run], status.get("runs", []))
     cron_job_uid = cron_job.metadata.uid
-    runs = run_history(list_jobs(batch, namespace), cron_job_uid, previous)
+    now = datetime.now(UTC)
+    jobs = list(list_jobs(batch, namespace))
+    cron_spec = cron_job.spec
+    zone = cron_spec.time_zone or os.environ.get("CRONWITNESS_DEFAULT_TIME_ZONE", "UTC")
+    policy = SchedulePolicy(
+        key=f"{cron_job_uid}:{cron_job.metadata.generation}:{body.meta.get('generation')}:{zone}",
+        expression=cron_spec.schedule,
+        time_zone=zone,
+        suspended=bool(cron_spec.suspend),
+        concurrency=cron_spec.concurrency_policy or "Allow",
+        starting_deadline=cron_spec.starting_deadline_seconds or 0,
+        late_after=spec.get("lateAfterSeconds", 60),
+        stuck_after=spec.get("stuckAfterSeconds", 3600),
+    )
+    since = max(
+        datetime.fromisoformat(body.meta["creationTimestamp"]),
+        cron_job.metadata.creation_timestamp,
+    )
+    previous_schedule = cast(ScheduleStatus | None, status.get("schedule"))
+    try:
+        schedule = inspect_schedule(
+            policy, scheduled_jobs(jobs, cron_job_uid), since, now, previous_schedule
+        )
+    except (ValueError, ZoneInfoNotFoundError):
+        patch.status["scheduleError"] = "Could not interpret the CronJob schedule or time zone"
+    else:
+        if schedule != previous_schedule:
+            patch.status["schedule"] = schedule
+        if "scheduleError" in status:
+            patch.status["scheduleError"] = None
+
+    runs = run_history(jobs, cron_job_uid, previous)
     runs = asyncio.run(
-        verify_runs(runs, cron_job_uid, spec, datetime.now(UTC)),
+        verify_runs(runs, cron_job_uid, spec, now),
         loop_factory=asyncio.SelectorEventLoop,
     )
     if runs != previous:
