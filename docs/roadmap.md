@@ -32,7 +32,7 @@ Target: 2027-09-12. Compare each run with the ones before it.
 - [x] Duration and output baselines per job
 - [x] Explainable anomaly verdicts with the numbers shown
 - [x] FastAPI service with typed models, pagination and an OpenAPI document
-- [ ] Accuracy report on a labelled set of normal and broken runs
+- [x] Accuracy report on a labelled set of normal and broken runs
 
 ## M4 Headlamp plugin and alerts
 

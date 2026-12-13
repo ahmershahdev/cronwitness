@@ -35,7 +35,7 @@ line-length = 100
 select = ["E", "F", "I", "UP"]
 
 [tool.mypy]
-files = ["migrations", "src", "tests"]
+files = ["migrations", "scripts", "src", "tests"]
 strict = true
 
 [[tool.mypy.overrides]]

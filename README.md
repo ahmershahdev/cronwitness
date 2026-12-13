@@ -79,6 +79,8 @@ role with `SELECT` on `witness_runs`. Use `GET /v1/witnesses` for latest results
 `GET /v1/witnesses/{witness_uid}/runs` for run history. Pass each page's `nextCursor` as `cursor` to fetch more.
 The live schema is available at `/openapi.json` and checked in as [OpenAPI JSON](docs/generated/openapi.json).
 
+The [fixture accuracy report](docs/accuracy.md) shows how verdicts compare with a labelled synthetic export workload.
+
 | Milestone | Target | Result |
 | --- | --- | --- |
 | M1 MVP: confirm one job | 2027-08-15 | A job that exits 0 with no output is reported as contradicted. |

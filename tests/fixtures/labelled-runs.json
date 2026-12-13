@@ -1,0 +1,162 @@
+[
+  {
+    "scenario": "Stable export",
+    "label": "Confirmed",
+    "rows": 1002,
+    "durationSeconds": 60,
+    "ageSeconds": 91,
+    "historySamples": 10
+  },
+  {
+    "scenario": "Slightly smaller export",
+    "label": "Confirmed",
+    "rows": 972,
+    "durationSeconds": 60,
+    "ageSeconds": 89,
+    "historySamples": 10
+  },
+  {
+    "scenario": "Slightly larger export",
+    "label": "Confirmed",
+    "rows": 1028,
+    "durationSeconds": 61,
+    "ageSeconds": 90,
+    "historySamples": 10
+  },
+  {
+    "scenario": "Normal export without history",
+    "label": "Confirmed",
+    "rows": 1000,
+    "durationSeconds": 60,
+    "ageSeconds": 90,
+    "historySamples": 0
+  },
+  {
+    "scenario": "Empty table after a successful Job",
+    "label": "Contradicted",
+    "rows": 0,
+    "durationSeconds": 60,
+    "ageSeconds": null,
+    "historySamples": 10
+  },
+  {
+    "scenario": "Below the configured row limit",
+    "label": "Contradicted",
+    "rows": 80,
+    "durationSeconds": 60,
+    "ageSeconds": 90,
+    "historySamples": 10
+  },
+  {
+    "scenario": "Missing timestamp on a populated table",
+    "label": "Contradicted",
+    "rows": 1000,
+    "durationSeconds": 60,
+    "ageSeconds": null,
+    "historySamples": 10
+  },
+  {
+    "scenario": "Output too old",
+    "label": "Contradicted",
+    "rows": 1000,
+    "durationSeconds": 60,
+    "ageSeconds": 300,
+    "historySamples": 10
+  },
+  {
+    "scenario": "Database unavailable",
+    "label": "Unverified",
+    "rows": null,
+    "durationSeconds": 63,
+    "ageSeconds": null,
+    "historySamples": 10
+  },
+  {
+    "scenario": "Silent loss above the configured row limit",
+    "label": "Doubtful",
+    "rows": 180,
+    "durationSeconds": 60,
+    "ageSeconds": 90,
+    "historySamples": 10
+  },
+  {
+    "scenario": "Unexpected output growth",
+    "label": "Doubtful",
+    "rows": 1800,
+    "durationSeconds": 60,
+    "ageSeconds": 90,
+    "historySamples": 10
+  },
+  {
+    "scenario": "Slow Job with valid output",
+    "label": "Doubtful",
+    "rows": 1000,
+    "durationSeconds": 106,
+    "ageSeconds": 90,
+    "historySamples": 10
+  },
+  {
+    "scenario": "Unusually old output within the hard limit",
+    "label": "Doubtful",
+    "rows": 1000,
+    "durationSeconds": 60,
+    "ageSeconds": 145,
+    "historySamples": 10
+  },
+  {
+    "scenario": "Approved throughput increase",
+    "label": "Confirmed",
+    "rows": 1350,
+    "durationSeconds": 60,
+    "ageSeconds": 90,
+    "historySamples": 10
+  },
+  {
+    "scenario": "Approved duration increase",
+    "label": "Confirmed",
+    "rows": 1000,
+    "durationSeconds": 78,
+    "ageSeconds": 90,
+    "historySamples": 10
+  },
+  {
+    "scenario": "Unusual output before the fifth sample",
+    "label": "Doubtful",
+    "rows": 180,
+    "durationSeconds": 60,
+    "ageSeconds": 90,
+    "historySamples": 4
+  },
+  {
+    "scenario": "Unusual output after the fifth sample",
+    "label": "Doubtful",
+    "rows": 180,
+    "durationSeconds": 60,
+    "ageSeconds": 90,
+    "historySamples": 5
+  },
+  {
+    "scenario": "Small output change inside expected range",
+    "label": "Confirmed",
+    "rows": 911,
+    "durationSeconds": 60,
+    "ageSeconds": 90,
+    "historySamples": 10
+  },
+  {
+    "scenario": "Another unavailable measurement",
+    "label": "Unverified",
+    "rows": null,
+    "durationSeconds": 70,
+    "ageSeconds": null,
+    "historySamples": 2
+  },
+  {
+    "scenario": "Below the hard limit without history",
+    "label": "Contradicted",
+    "rows": 60,
+    "durationSeconds": 60,
+    "ageSeconds": 90,
+    "historySamples": 0
+  }
+]
