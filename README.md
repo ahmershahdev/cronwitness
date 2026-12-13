@@ -23,13 +23,15 @@ records the Kubernetes result and output verdict separately in `status.runs` and
 each verdict. Milestone tasks are in [docs/roadmap.md](docs/roadmap.md).
 
 Install the resource definition on a development cluster with
-`kubectl apply -f deploy/crds/cronwitness.ahmershah.dev_witnesses.yaml`. A Witness references a CronJob in its own
-namespace by `spec.cronJobName`. Each entry in `spec.expectations` has a unique name, plugin type, and plugin
+`kubectl apply -f charts/cronwitness/crds/cronwitness.ahmershah.dev_witnesses.yaml`. A Witness references a CronJob
+in its own namespace by `spec.cronJobName`. Each entry in `spec.expectations` has a unique name, plugin type, and plugin
 configuration. The timeout defaults to 10 seconds and the run's grace period defaults to zero.
 
 Run the operator against the default namespace of a development cluster with
 `uv run kopf run --standalone --namespace default -m cronwitness.operator.handlers`. On startup it reconciles
 Jobs that Kubernetes still retains and deduplicates them by UID using the 32 most recent runs in the Witness status.
+
+On kind, use the [Helm installation guide](docs/install.md) to build and install the namespace-scoped operator.
 
 After each Job finishes, the operator waits for the grace period and runs the expectations:
 
