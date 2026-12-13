@@ -30,6 +30,9 @@ Run the operator against the default namespace of a development cluster with
 `uv run kopf run --standalone --namespace default -m cronwitness.operator.handlers`. On startup it reconciles
 Jobs that Kubernetes still retains and deduplicates them by UID using the 32 most recent runs in the Witness status.
 
+The Python package includes a PostgreSQL check for a table's row count and newest timestamp. It takes a connection
+credential for a role with only `SELECT` access to the configured table. The operator's check execution is in development.
+
 | Milestone | Target | Result |
 | --- | --- | --- |
 | M1 MVP: confirm one job | 2027-08-15 | A job that exits 0 with no output is reported as contradicted. |
