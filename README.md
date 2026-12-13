@@ -36,6 +36,7 @@ database migrations, or metrics.
 See the [image verification guide](docs/images.md) for platform support, signatures, and SBOMs.
 The [Headlamp guide](docs/headlamp.md) covers the plugin archive and its checksum.
 Use the [custom check guide](docs/custom-checks.md) to register an async Python check.
+The [kind demo](docs/demo.md) runs two successful Jobs and shows how CronWitness catches the empty export.
 
 After each Job finishes, the operator waits for the grace period and runs the expectations:
 

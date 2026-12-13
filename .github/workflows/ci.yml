@@ -116,6 +116,7 @@ jobs:
       - run: bash scripts/test-headlamp.sh
       - run: bash scripts/install-helm.sh
       - run: bash scripts/test-helm.sh
+      - run: bash scripts/demo-kind.sh
 
   python:
     runs-on: ubuntu-latest
