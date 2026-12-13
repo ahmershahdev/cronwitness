@@ -1,4 +1,6 @@
+import asyncio
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from typing import cast
 
 import kopf
@@ -7,6 +9,7 @@ from kubernetes.client.exceptions import ApiException
 from kubernetes.config.config_exception import ConfigException
 
 from cronwitness.operator.runs import Job, Run, run_history
+from cronwitness.operator.verification import verify_runs
 
 GROUP = "cronwitness.ahmershah.dev"
 VERSION = "v1alpha1"
@@ -38,6 +41,7 @@ def list_jobs(batch: client.BatchV1Api, namespace: str) -> Iterator[Job]:
 
 @kopf.timer(GROUP, VERSION, PLURAL, interval=10)
 def detect_runs(
+    body: kopf.Body,
     spec: kopf.Spec,
     status: kopf.Status,
     namespace: str | None,
@@ -58,6 +62,20 @@ def detect_runs(
         raise
 
     previous = cast(list[Run], status.get("runs", []))
-    runs = run_history(list_jobs(batch, namespace), cron_job.metadata.uid, previous)
+    cron_job_uid = cron_job.metadata.uid
+    runs = run_history(list_jobs(batch, namespace), cron_job_uid, previous)
+    runs = asyncio.run(
+        verify_runs(runs, cron_job_uid, spec, datetime.now(UTC)),
+        loop_factory=asyncio.SelectorEventLoop,
+    )
     if runs != previous:
         patch.status["runs"] = runs
+    reported = {run["jobUid"] for run in previous if "verdict" in run}
+    for run in runs:
+        if (verdict := run.get("verdict")) and run["jobUid"] not in reported:
+            kopf.event(
+                body,
+                type="Normal" if verdict == "Confirmed" else "Warning",
+                reason=verdict,
+                message=f"Job {run['jobName']} completed with output verdict {verdict}",
+            )
