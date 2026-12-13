@@ -38,6 +38,10 @@ def test_timescale_history_is_deduplicated_and_scoped() -> None:
         conflicting["verdict"] = "Contradicted"
         assert store.save(identity, [conflicting]) == [healthy]
         assert store.history(identity.uid) == [healthy]
+        assert store.history(identity.uid, cron_job_uid="cron-job", confirmed_only=True) == [
+            healthy
+        ]
+        assert store.history(identity.uid, before=datetime.fromisoformat(finished)) == []
         assert store.history(str(uuid4())) == []
         with engine.connect() as connection:
             assert connection.scalar(

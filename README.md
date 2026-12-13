@@ -66,6 +66,10 @@ Run `uv run alembic upgrade head` with a migration role that can create the exte
 Run the operator with a separate role that can `SELECT` and `INSERT` on `witness_runs`. The store retains run results
 under a 90-day TimescaleDB retention policy and preserves the first saved result across retries.
 
+Run results include baselines for duration and numeric check measurements. Each baseline shows the sample count,
+median, and median absolute deviation for up to 20 preceding confirmed runs of the same CronJob. Editing a Witness
+starts a new output baseline for its checks.
+
 | Milestone | Target | Result |
 | --- | --- | --- |
 | M1 MVP: confirm one job | 2027-08-15 | A job that exits 0 with no output is reported as contradicted. |

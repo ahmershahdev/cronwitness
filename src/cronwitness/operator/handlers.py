@@ -22,6 +22,7 @@ from cronwitness.operator.schedule_health import (
 )
 from cronwitness.operator.verification import verify_runs
 from cronwitness.store.database import RunStore, WitnessIdentity, database_engine
+from cronwitness.verdicts.baselines import HISTORY_LIMIT, calculate_baselines
 
 GROUP = "cronwitness.ahmershah.dev"
 VERSION = "v1alpha1"
@@ -151,15 +152,30 @@ def detect_runs(
         verify_runs(runs, cron_job_uid, spec, now, partial(read_secret, memo.core, namespace)),
         loop_factory=asyncio.SelectorEventLoop,
     )
+    reported = {run["jobUid"] for run in previous if "verdict" in run}
+    store: RunStore | None = memo.run_store
     if runs != previous:
-        store: RunStore | None = memo.run_store
+        generation = int(body.meta.get("generation", 1))
+        for run in runs:
+            if "checks" not in run or run["jobUid"] in reported:
+                continue
+            history = previous
+            if store is not None:
+                history = store.history(
+                    body.meta["uid"],
+                    limit=HISTORY_LIMIT,
+                    cron_job_uid=cron_job_uid,
+                    before=datetime.fromisoformat(run["finishedAt"]),
+                    confirmed_only=True,
+                )
+            run["witnessGeneration"] = generation
+            run["baselines"] = calculate_baselines(run, history, generation)
         if store is not None:
             witness = WitnessIdentity(
                 body.meta["uid"], namespace, body.meta["name"], spec["cronJobName"]
             )
             runs = store.save(witness, runs)
         patch.status["runs"] = runs
-    reported = {run["jobUid"] for run in previous if "verdict" in run}
     for run in runs:
         if (verdict := run.get("verdict")) and run["jobUid"] not in reported:
             kopf.event(
