@@ -118,7 +118,8 @@ in `CRONWITNESS_WEBHOOK_TOKEN` requires an HTTPS endpoint.
 Python 3.13, FastAPI, Kopf, Pydantic, SQLAlchemy, Alembic, TimescaleDB, uv, TypeScript, React, Headlamp plugin SDK,
 Helm, kind, GitHub Actions.
 
-Planned [Artifact Hub](https://artifacthub.io) listings: Helm chart, Headlamp plugin.
+Find the [CronWitness Helm chart](https://artifacthub.io/packages/helm/cronwitness/cronwitness) and
+[Headlamp plugin](https://artifacthub.io/packages/headlamp/cronwitness-headlamp/cronwitness) on Artifact Hub.
 
 ## Out of scope
 
