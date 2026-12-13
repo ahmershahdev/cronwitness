@@ -1,8 +1,10 @@
 from collections.abc import Iterable, Sequence
 from datetime import UTC
-from typing import Literal, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 from pydantic import AwareDatetime, BaseModel, Field
+
+from cronwitness.checks.base import Measurement, Verdict
 
 
 class Owner(BaseModel):
@@ -34,6 +36,13 @@ class Job(BaseModel):
     status: JobStatus = Field(default_factory=JobStatus)
 
 
+class NamedCheckResult(TypedDict):
+    name: str
+    verdict: Verdict
+    reason: str
+    measurements: dict[str, Measurement]
+
+
 class Run(TypedDict):
     jobName: str
     jobUid: str
@@ -41,6 +50,9 @@ class Run(TypedDict):
     startedAt: str | None
     finishedAt: str
     kubernetesOutcome: Literal["Complete", "Failed"]
+    verdict: NotRequired[Verdict]
+    checks: NotRequired[list[NamedCheckResult]]
+    verificationNote: NotRequired[str]
 
 
 def finished_run(job: Job, cron_job_uid: str) -> Run | None:

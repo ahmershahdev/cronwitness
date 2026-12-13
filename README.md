@@ -19,7 +19,8 @@ produce, so silent failures are found by whoever needed the data.
 ## Status
 
 Kubernetes validates namespaced `Witness` resources in the `cronwitness.ahmershah.dev/v1alpha1` API. The operator
-records recent completed and failed Jobs in `status.runs`. Milestone tasks are in [docs/roadmap.md](docs/roadmap.md).
+records the Kubernetes result and output verdict separately in `status.runs` and publishes a Kubernetes Event for
+each verdict. Milestone tasks are in [docs/roadmap.md](docs/roadmap.md).
 
 Install the resource definition on a development cluster with
 `kubectl apply -f deploy/crds/cronwitness.ahmershah.dev_witnesses.yaml`. A Witness references a CronJob in its own
@@ -30,11 +31,17 @@ Run the operator against the default namespace of a development cluster with
 `uv run kopf run --standalone --namespace default -m cronwitness.operator.handlers`. On startup it reconciles
 Jobs that Kubernetes still retains and deduplicates them by UID using the 32 most recent runs in the Witness status.
 
-The Python package includes a PostgreSQL check for a table's row count and newest timestamp. It takes a connection
-credential for a role with only `SELECT` access to the configured table. The operator's check execution is in development.
+After each Job finishes, the operator waits for the grace period and runs the expectations:
 
-The Python package also includes an S3 metadata check for object existence, size, and age. It uses the AWS credential
-chain and can use an S3-compatible endpoint configured through `CRONWITNESS_S3_ENDPOINT_URL`.
+- `postgres` reads the row count and optionally the newest timestamp. Set `CRONWITNESS_POSTGRES_DSN` on the operator
+  for a PostgreSQL role with `SELECT` access to the table. Configure `table`, `minRows`, and optionally
+  `timestampColumn` and `maxAgeSeconds`. The timestamp column must include a time zone.
+- `object-storage` reads S3 object metadata. Configure `bucket`, `key`, `minBytes`, and optionally `maxAgeSeconds`.
+  The operator uses the AWS credential chain and supports an S3-compatible endpoint through
+  `CRONWITNESS_S3_ENDPOINT_URL`. An S3 response of 403 leaves the check unverified.
+
+When several Jobs finish between polls, the operator checks the latest one. Earlier runs without a verdict are
+marked `Unverified` because the configured outputs can change between runs.
 
 | Milestone | Target | Result |
 | --- | --- | --- |
