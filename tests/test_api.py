@@ -86,3 +86,15 @@ async def test_openapi_document_matches_the_served_contract(
     api, _ = client
     schema = json.loads(Path("docs/generated/openapi.json").read_text(encoding="utf-8"))
     assert (await api.get("/openapi.json")).json() == schema
+
+
+async def test_history_responses_are_private_and_nosniff(
+    client: tuple[AsyncClient, Mock],
+) -> None:
+    api, store = client
+    store.latest_witnesses.return_value = []
+    for path, expected in (("/v1/witnesses", 200), ("/v1/witnesses?limit=0", 422)):
+        response = await api.get(path)
+        assert response.status_code == expected
+        assert response.headers["cache-control"] == "private, no-store"
+        assert response.headers["x-content-type-options"] == "nosniff"
