@@ -11,6 +11,7 @@ from cronwitness.checks.http import http
 from cronwitness.checks.mysql import mysql
 from cronwitness.checks.object_storage import object_storage
 from cronwitness.checks.postgres import postgres
+from cronwitness.operator.credentials import CredentialUnavailable, ReadCredential
 from cronwitness.operator.runs import NamedCheckResult, Run
 from cronwitness.verdicts import combined_verdict
 
@@ -23,18 +24,35 @@ CHECKS: dict[str, Check] = {
 DSN_ENV = {"postgres": "CRONWITNESS_POSTGRES_DSN", "mysql": "CRONWITNESS_MYSQL_DSN"}
 
 
-async def verify_expectation(expectation: Mapping[str, Any], now: datetime) -> NamedCheckResult:
+async def verify_expectation(
+    expectation: Mapping[str, Any], now: datetime, read_credential: ReadCredential | None = None
+) -> NamedCheckResult:
     check_type = expectation["type"]
     check = CHECKS.get(check_type)
     if check is None:
         result = CheckResult("Unverified", "Check type is unavailable")
     else:
-        dsn_var = DSN_ENV.get(check_type)
-        dsn = os.environ.get(dsn_var) if dsn_var else None
-        context = CheckContext(
-            now, expectation.get("timeoutSeconds", 10), SecretStr(dsn) if dsn else None
-        )
-        result = await run_check(check, expectation["config"], context)
+        timeout = expectation.get("timeoutSeconds", 10)
+        try:
+            async with asyncio.timeout(timeout):
+                credential: SecretStr | None
+                if ref := expectation.get("secretKeyRef"):
+                    if read_credential is None:
+                        raise CredentialUnavailable()
+                    credential = await asyncio.to_thread(
+                        read_credential, ref["name"], ref["key"], check_type, timeout
+                    )
+                else:
+                    dsn_var = DSN_ENV.get(check_type)
+                    dsn = os.environ.get(dsn_var) if dsn_var else None
+                    credential = SecretStr(dsn) if dsn else None
+                result = await run_check(
+                    check, expectation["config"], CheckContext(now, timeout, credential)
+                )
+        except CredentialUnavailable:
+            result = CheckResult("Unverified", "Check credential is unavailable")
+        except TimeoutError:
+            result = CheckResult("Unverified", "Check timed out")
     return NamedCheckResult(
         name=expectation["name"],
         verdict=result.verdict,
@@ -44,7 +62,11 @@ async def verify_expectation(expectation: Mapping[str, Any], now: datetime) -> N
 
 
 async def verify_runs(
-    runs: list[Run], cron_job_uid: str, spec: Mapping[str, Any], now: datetime
+    runs: list[Run],
+    cron_job_uid: str,
+    spec: Mapping[str, Any],
+    now: datetime,
+    read_credential: ReadCredential | None = None,
 ) -> list[Run]:
     latest = next((run for run in reversed(runs) if run["cronJobUid"] == cron_job_uid), None)
     if latest is None:
@@ -62,7 +84,7 @@ async def verify_runs(
             verified["verificationNote"] = "A newer Job finished before checks could be run"
         elif datetime.fromisoformat(run["finishedAt"]) + grace <= now:
             checks = await asyncio.gather(
-                *(verify_expectation(expectation, now) for expectation in spec["expectations"])
+                *(verify_expectation(item, now, read_credential) for item in spec["expectations"])
             )
             verified["checks"] = checks
             verified["verdict"] = combined_verdict(check["verdict"] for check in checks)

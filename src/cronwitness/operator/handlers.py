@@ -1,7 +1,9 @@
 import asyncio
+import logging
 import os
 from collections.abc import Iterator
 from datetime import UTC, datetime
+from functools import partial
 from typing import cast
 from zoneinfo import ZoneInfoNotFoundError
 
@@ -10,6 +12,7 @@ from kubernetes import client, config
 from kubernetes.client.exceptions import ApiException
 from kubernetes.config.config_exception import ConfigException
 
+from cronwitness.operator.credentials import read_secret
 from cronwitness.operator.runs import Job, Run, finished_run, owned_by, run_history
 from cronwitness.operator.schedule_health import (
     ScheduledJob,
@@ -26,12 +29,24 @@ PLURAL = "witnesses"
 
 @kopf.on.startup()
 def configure(memo: kopf.Memo, **_: object) -> None:
+    for name in (
+        "aiobotocore",
+        "asyncmy",
+        "botocore",
+        "httpx",
+        "httpcore",
+        "kubernetes.client",
+        "psycopg",
+    ):
+        logging.getLogger(name).setLevel(logging.WARNING)
     configuration = client.Configuration()
     try:
         config.load_incluster_config(client_configuration=configuration)
     except ConfigException:
         config.load_kube_config(client_configuration=configuration)
-    memo.batch = client.BatchV1Api(client.ApiClient(configuration))
+    api = client.ApiClient(configuration)
+    memo.batch = client.BatchV1Api(api)
+    memo.core = client.CoreV1Api(api)
 
 
 def list_jobs(batch: client.BatchV1Api, namespace: str) -> Iterator[Job]:
@@ -123,7 +138,7 @@ def detect_runs(
 
     runs = run_history(jobs, cron_job_uid, previous)
     runs = asyncio.run(
-        verify_runs(runs, cron_job_uid, spec, now),
+        verify_runs(runs, cron_job_uid, spec, now, partial(read_secret, memo.core, namespace)),
         loop_factory=asyncio.SelectorEventLoop,
     )
     if runs != previous:

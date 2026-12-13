@@ -3,7 +3,7 @@ from time import monotonic
 from typing import Self
 
 from httpx import AsyncClient
-from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, SecretStr, model_validator
 
 from cronwitness.checks.base import CheckContext, Measurement, Observation
 
@@ -22,13 +22,26 @@ class HttpConfig(BaseModel):
         return self
 
 
+class HttpCredential(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
+    url: AnyHttpUrl
+    token: SecretStr
+
+
 async def http(config: Mapping[str, object], context: CheckContext) -> Observation:
     settings = HttpConfig.model_validate(config)
+    headers = {}
+    if context.credential:
+        credential = HttpCredential.model_validate_json(context.credential.get_secret_value())
+        if settings.url.scheme != "https" or settings.url != credential.url:
+            raise ValueError("HTTP credential must match the configured HTTPS URL")
+        headers["Authorization"] = f"Bearer {credential.token.get_secret_value()}"
     async with AsyncClient(
         timeout=context.timeout_seconds, follow_redirects=False, trust_env=False
     ) as client:
         started = monotonic()
-        async with client.stream("GET", str(settings.url)) as response:
+        async with client.stream("GET", str(settings.url), headers=headers) as response:
             status = response.status_code
             measurements: dict[str, Measurement] = {
                 "statusCode": status,
