@@ -1,0 +1,59 @@
+import os
+from datetime import UTC, datetime
+from uuid import uuid4
+
+import pytest
+from sqlalchemy import text
+
+from cronwitness.operator.runs import Run
+from cronwitness.store.database import RunStore, WitnessIdentity, database_engine, database_url
+
+
+def test_invalid_store_url_hides_input() -> None:
+    with pytest.raises(ValueError, match="requires a PostgreSQL connection URL") as error:
+        database_url("mysql://fixture:fixture-secret@example.test/output")
+    assert "fixture-secret" not in str(error.value)
+
+
+def test_timescale_history_is_deduplicated_and_scoped() -> None:
+    dsn = os.environ.get("CRONWITNESS_TEST_STORE_DSN")
+    if not dsn:
+        pytest.skip("requires the disposable TimescaleDB fixture")
+    engine = database_engine(dsn)
+    try:
+        store = RunStore(engine)
+        identity = WitnessIdentity(str(uuid4()), "exports", "daily", "export")
+        finished = datetime.now(UTC).isoformat()
+        healthy = Run(
+            jobName="job",
+            jobUid=str(uuid4()),
+            cronJobUid="cron-job",
+            startedAt=None,
+            finishedAt=finished,
+            kubernetesOutcome="Complete",
+            verdict="Confirmed",
+        )
+        assert store.save(identity, [healthy]) == [healthy]
+        conflicting = healthy.copy()
+        conflicting["verdict"] = "Contradicted"
+        assert store.save(identity, [conflicting]) == [healthy]
+        assert store.history(identity.uid) == [healthy]
+        assert store.history(str(uuid4())) == []
+        with engine.connect() as connection:
+            assert connection.scalar(
+                text(
+                    "SELECT EXISTS (SELECT FROM timescaledb_information.hypertables "
+                    "WHERE hypertable_name = 'witness_runs')"
+                )
+            )
+            assert (
+                connection.scalar(
+                    text(
+                        "SELECT config ->> 'drop_after' FROM timescaledb_information.jobs "
+                        "WHERE hypertable_name = 'witness_runs' AND proc_name = 'policy_retention'"
+                    )
+                )
+                == "90 days"
+            )
+    finally:
+        engine.dispose()

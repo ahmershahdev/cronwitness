@@ -1,0 +1,106 @@
+from dataclasses import dataclass
+from datetime import datetime
+from typing import cast
+
+from sqlalchemy import Column, DateTime, MetaData, Table, Text, create_engine, select, tuple_
+from sqlalchemy.dialects.postgresql import JSONB, insert
+from sqlalchemy.engine import URL, Engine, make_url
+from sqlalchemy.exc import SQLAlchemyError
+
+from cronwitness.operator.runs import Run
+
+METADATA = MetaData()
+RUNS = Table(
+    "witness_runs",
+    METADATA,
+    Column("witness_uid", Text, primary_key=True),
+    Column("finished_at", DateTime(timezone=True), primary_key=True),
+    Column("job_uid", Text, primary_key=True),
+    Column("namespace", Text, nullable=False),
+    Column("witness_name", Text, nullable=False),
+    Column("cron_job_name", Text, nullable=False),
+    Column("cron_job_uid", Text, nullable=False),
+    Column("result", JSONB, nullable=False),
+)
+
+
+@dataclass(frozen=True)
+class WitnessIdentity:
+    uid: str
+    namespace: str
+    name: str
+    cron_job_name: str
+
+
+def database_url(dsn: str) -> URL:
+    try:
+        url = make_url(dsn)
+        if url.get_backend_name() != "postgresql":
+            raise ValueError()
+        return url.set(drivername="postgresql+psycopg")
+    except (SQLAlchemyError, ValueError):
+        raise ValueError("The run store requires a PostgreSQL connection URL") from None
+
+
+def database_engine(dsn: str) -> Engine:
+    return create_engine(
+        database_url(dsn),
+        hide_parameters=True,
+        pool_pre_ping=True,
+        connect_args={"connect_timeout": 5, "options": "-c statement_timeout=10000"},
+    )
+
+
+class RunStore:
+    def __init__(self, engine: Engine) -> None:
+        self.engine = engine
+
+    def save(self, witness: WitnessIdentity, runs: list[Run]) -> list[Run]:
+        entries = {
+            (datetime.fromisoformat(run["finishedAt"]), run["jobUid"]): run
+            for run in runs
+            if "verdict" in run
+        }
+        if not entries:
+            return runs
+        try:
+            with self.engine.begin() as connection:
+                connection.execute(
+                    insert(RUNS).on_conflict_do_nothing(index_elements=list(RUNS.primary_key)),
+                    [
+                        {
+                            "witness_uid": witness.uid,
+                            "finished_at": finished,
+                            "job_uid": job,
+                            "namespace": witness.namespace,
+                            "witness_name": witness.name,
+                            "cron_job_name": witness.cron_job_name,
+                            "cron_job_uid": run["cronJobUid"],
+                            "result": run,
+                        }
+                        for (finished, job), run in entries.items()
+                    ],
+                )
+                rows = connection.execute(
+                    select(RUNS.c.finished_at, RUNS.c.job_uid, RUNS.c.result).where(
+                        RUNS.c.witness_uid == witness.uid,
+                        tuple_(RUNS.c.finished_at, RUNS.c.job_uid).in_(list(entries)),
+                    )
+                )
+                saved = {(row.finished_at, row.job_uid): cast(Run, row.result) for row in rows}
+        except SQLAlchemyError:
+            raise RuntimeError("Could not persist Witness run history") from None
+        return [
+            saved.get((datetime.fromisoformat(run["finishedAt"]), run["jobUid"]), run)
+            for run in runs
+        ]
+
+    def history(self, witness_uid: str, *, limit: int = 100) -> list[Run]:
+        query = (
+            select(RUNS.c.result)
+            .where(RUNS.c.witness_uid == witness_uid)
+            .order_by(RUNS.c.finished_at.desc(), RUNS.c.job_uid.desc())
+            .limit(limit)
+        )
+        with self.engine.connect() as connection:
+            return [cast(Run, result) for result in connection.scalars(query)]
