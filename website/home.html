@@ -1,0 +1,25 @@
+<section class="hero">
+  <div>
+    <p class="eyebrow">Kubernetes CronJob verification</p>
+    <h1>Find completed jobs with missing output.</h1>
+    <p class="intro">CronWitness checks the files, rows, and HTTP results your scheduled jobs are expected to
+      produce. Kubernetes reports the job outcome. CronWitness records whether its output met your expectations.</p>
+    <div class="actions">
+      <a class="button" href="$base/guide/">Install CronWitness</a>
+      <a href="https://artifacthub.io/packages/helm/cronwitness/cronwitness">Browse the Helm chart</a>
+    </div>
+  </div>
+  <figure>
+    <img src="$history" alt="Headlamp shows two completed exports with different CronWitness output verdicts."
+      width="1440" height="960" fetchpriority="high">
+    <figcaption>Run history and measured row counts from the sample export.</figcaption>
+  </figure>
+</section>
+<section aria-labelledby="how">
+  <h2 id="how">From expectation to verdict</h2>
+  <div class="cards">
+    <article><h3>Declare the output</h3><p>Attach a Witness to a CronJob and define its SQL, S3, or HTTP checks.</p></article>
+    <article><h3>Verify after the run</h3><p>See observed measurements, schedule findings, and the limits used for each check.</p></article>
+    <article><h3>Review the evidence</h3><p>Inspect Kubernetes events, optional TimescaleDB history, Prometheus metrics, and Headlamp.</p></article>
+  </div>
+</section>

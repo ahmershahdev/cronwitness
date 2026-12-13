@@ -1,0 +1,18 @@
+<nav aria-label="Breadcrumb" class="breadcrumb"><a href="$base/">Home</a> <span aria-hidden="true">/</span>
+  <span aria-current="page">Installation</span></nav>
+<article class="guide">
+  <h1>Install CronWitness</h1>
+  <p class="intro">Run the operator in the namespace containing the CronJobs you want to verify.</p>
+  <h2>Install the Helm chart</h2>
+  <pre><code>helm upgrade --install cronwitness oci://ghcr.io/ahmershahdev/charts/cronwitness \
+  --namespace default --wait</code></pre>
+  <p>Create a Witness to watch a CronJob. Start with the sample export demo or configure read-only credentials
+    for your own checks.</p>
+  <p><a href="https://github.com/ahmershahdev/cronwitness/blob/main/docs/install.md">Operator configuration</a> ·
+    <a href="https://github.com/ahmershahdev/cronwitness/blob/main/docs/demo.md">Run the kind demo</a></p>
+  <h2>View results in Headlamp</h2>
+  <p>Install the CronWitness plugin and open its sidebar entry in your cluster. The plugin reads the Witnesses
+    your Kubernetes identity can access.</p>
+  <p><a href="https://artifacthub.io/packages/headlamp/cronwitness-headlamp/cronwitness">Headlamp plugin on Artifact Hub</a> ·
+    <a href="https://github.com/ahmershahdev/cronwitness/blob/main/docs/headlamp.md">Archive verification and setup</a></p>
+</article>
