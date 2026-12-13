@@ -33,6 +33,9 @@ Jobs that Kubernetes still retains and deduplicates them by UID using the 32 mos
 The Python package includes a PostgreSQL check for a table's row count and newest timestamp. It takes a connection
 credential for a role with only `SELECT` access to the configured table. The operator's check execution is in development.
 
+The Python package also includes an S3 metadata check for object existence, size, and age. It uses the AWS credential
+chain and can use an S3-compatible endpoint configured through `CRONWITNESS_S3_ENDPOINT_URL`.
+
 | Milestone | Target | Result |
 | --- | --- | --- |
 | M1 MVP: confirm one job | 2027-08-15 | A job that exits 0 with no output is reported as contradicted. |
