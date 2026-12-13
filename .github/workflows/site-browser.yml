@@ -1,0 +1,61 @@
+name: Website browser and load checks
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/site-browser.yml
+      - website/**
+      - tests/site-browser/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/site-browser.yml
+      - website/**
+      - tests/site-browser/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the site and browser image
+        run: |
+          python website/build.py --url http://127.0.0.1:4470
+          docker build --tag cronwitness-site-qa tests/site-browser
+      - name: Smoke test and exercise three independent browser users
+        shell: bash
+        env:
+          SITE_URL: http://cronwitness-site-preview:8080/
+        run: |
+          docker network create --internal cronwitness-qa
+          docker run --detach --rm --name cronwitness-site-preview --network cronwitness-qa \
+            --mount "type=bind,source=$PWD/dist/site,target=/usr/share/nginx/html,readonly" \
+            --mount "type=bind,source=$PWD/website/nginx.conf,target=/etc/nginx/conf.d/default.conf,readonly" \
+            nginx:1.30.9-alpine
+          trap 'docker stop cronwitness-site-preview >/dev/null; docker network rm cronwitness-qa >/dev/null' EXIT
+          for attempt in {1..15}; do
+            if docker exec cronwitness-site-preview wget -qO /dev/null http://127.0.0.1:8080/; then break; fi
+            echo "Waiting for the test origin ($attempt/15)"
+            sleep 1
+          done
+          docker exec cronwitness-site-preview wget -qO /dev/null http://127.0.0.1:8080/
+          docker run --rm --network cronwitness-qa --env SITE_URL \
+            --entrypoint node cronwitness-site-qa /qa/smoke.mjs
+          workers=()
+          for persona in operator reviewer mobile; do
+            docker run --rm --network cronwitness-qa --env SITE_URL --shm-size=256m \
+              --env "BROWSER_PERSONA=$persona" cronwitness-site-qa &
+            workers+=("$!")
+          done
+          result=0
+          for worker in "${workers[@]}"; do
+            wait "$worker" || result=1
+          done
+          exit "$result"

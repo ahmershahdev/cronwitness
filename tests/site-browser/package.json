@@ -1,0 +1,6 @@
+{
+  "name": "cronwitness-site-qa",
+  "private": true,
+  "type": "module",
+  "devDependencies": { "playwright": "1.66.0" }
+}
