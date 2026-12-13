@@ -1,0 +1,31 @@
+groups:
+  - name: cronwitness
+    rules:
+      - alert: CronWitnessOutputContradicted
+        expr: cronwitness_latest_verdict{verdict="Contradicted"} == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CronWitness found output below requirements for {{ $labels.namespace }}/{{ $labels.witness }}"
+      - alert: CronWitnessOutputDoubtful
+        expr: cronwitness_latest_verdict{verdict="Doubtful"} == 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Unusual job output for {{ $labels.namespace }}/{{ $labels.witness }}"
+      - alert: CronWitnessCheckUnavailable
+        expr: cronwitness_latest_verdict{verdict="Unverified"} == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Output could not be verified for {{ $labels.namespace }}/{{ $labels.witness }}"
+      - alert: CronWitnessMissedSchedule
+        expr: time() - cronwitness_latest_schedule_issue_timestamp_seconds{problem="Missed"} < 900
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "A Job was missed for {{ $labels.namespace }}/{{ $labels.witness }}"

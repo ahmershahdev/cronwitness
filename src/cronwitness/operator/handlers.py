@@ -11,8 +11,10 @@ import kopf
 from kubernetes import client, config
 from kubernetes.client.exceptions import ApiException
 from kubernetes.config.config_exception import ConfigException
+from prometheus_client import CollectorRegistry, start_http_server
 
 from cronwitness.operator.credentials import read_secret
+from cronwitness.operator.metrics import RunMetrics
 from cronwitness.operator.runs import Job, Run, finished_run, owned_by, run_history
 from cronwitness.operator.schedule_health import (
     ScheduledJob,
@@ -52,13 +54,34 @@ def configure(memo: kopf.Memo, **_: object) -> None:
     memo.core = client.CoreV1Api(api)
     store_dsn = os.environ.get("CRONWITNESS_STORE_DSN")
     memo.run_store = RunStore(database_engine(store_dsn)) if store_dsn else None
+    memo.metrics = None
+    if metrics_port := os.environ.get("CRONWITNESS_METRICS_PORT"):
+        registry = CollectorRegistry()
+        memo.metrics = RunMetrics(registry)
+        memo.metrics_endpoint = start_http_server(
+            int(metrics_port),
+            addr=os.environ.get("CRONWITNESS_METRICS_ADDR", "127.0.0.1"),
+            registry=registry,
+        )
 
 
 @kopf.on.cleanup()
-def close_store(memo: kopf.Memo, **_: object) -> None:
+def close_services(memo: kopf.Memo, **_: object) -> None:
     store: RunStore | None = memo.get("run_store")
     if store is not None:
         store.engine.dispose()
+    if endpoint := memo.get("metrics_endpoint"):
+        server, thread = endpoint
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+
+@kopf.on.delete(GROUP, VERSION, PLURAL, optional=True)
+def remove_metrics(namespace: str | None, name: str, memo: kopf.Memo, **_: object) -> None:
+    metrics: RunMetrics | None = memo.metrics
+    if metrics is not None and namespace is not None:
+        metrics.remove(namespace, name)
 
 
 def list_jobs(batch: client.BatchV1Api, namespace: str) -> Iterator[Job]:
@@ -136,6 +159,7 @@ def detect_runs(
         cron_job.metadata.creation_timestamp,
     )
     previous_schedule = cast(ScheduleStatus | None, status.get("schedule"))
+    schedule = previous_schedule
     try:
         schedule = inspect_schedule(
             policy, scheduled_jobs(jobs, cron_job_uid), since, now, previous_schedule
@@ -178,6 +202,9 @@ def detect_runs(
             )
             runs = store.save(witness, runs)
         patch.status["runs"] = runs
+    metrics: RunMetrics | None = memo.metrics
+    if metrics is not None:
+        metrics.observe(namespace, body.meta["name"], runs, schedule)
     for run in runs:
         if (verdict := run.get("verdict")) and run["jobUid"] not in reported:
             message = f"Job {run['jobName']} completed with output verdict {verdict}"

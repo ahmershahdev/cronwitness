@@ -87,6 +87,10 @@ Select a CronJob to view the recent runs in its Witness status, plot recorded nu
 individual checks and anomalies.
 The built-in CronJob detail page also links to matching Witnesses in the same namespace and shows their verdicts.
 
+Set `CRONWITNESS_METRICS_PORT` to enable the operator's Prometheus endpoint at `/metrics`. The listener binds to
+`127.0.0.1` unless `CRONWITNESS_METRICS_ADDR` is set. The [alert rules](monitoring/alerts.yaml) cover
+contradicted or doubtful output, unavailable checks, and missed schedules.
+
 | Milestone | Target | Result |
 | --- | --- | --- |
 | M1 MVP: confirm one job | 2027-08-15 | A job that exits 0 with no output is reported as contradicted. |
