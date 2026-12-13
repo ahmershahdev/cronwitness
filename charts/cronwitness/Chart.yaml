@@ -2,7 +2,7 @@ apiVersion: v2
 name: cronwitness
 description: Verify the output of scheduled Kubernetes jobs
 type: application
-version: 1.0.1
+version: 1.0.2
 appVersion: "1.0.1"
 home: https://github.com/ahmershahdev/cronwitness
 icon: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-logo.png
