@@ -1,0 +1,48 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nightly-export
+spec:
+  schedule: "0 1 * * *"
+  timeZone: Etc/UTC
+  suspend: true
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          containers:
+            - name: export
+              image: postgres:18.7-alpine
+              env:
+                - name: EXPORT_ROWS
+                  value: "3"
+              command:
+                - /bin/sh
+                - -ec
+                - |
+                  psql -v ON_ERROR_STOP=1 -v row_count="$EXPORT_ROWS" \
+                    -h demo-postgres -U export_writer -d postgres <<'SQL'
+                  BEGIN;
+                  TRUNCATE export_rows;
+                  INSERT INTO export_rows SELECT generate_series(1, :row_count);
+                  COMMIT;
+                  SQL
+---
+apiVersion: cronwitness.ahmershah.dev/v1alpha1
+kind: Witness
+metadata:
+  name: nightly-export
+spec:
+  cronJobName: nightly-export
+  expectations:
+    - name: exported-rows
+      type: postgres
+      secretKeyRef:
+        name: export-reader
+        key: dsn
+      config:
+        table: export_rows
+        minRows: 1
