@@ -7,7 +7,8 @@
 
 Checks that scheduled jobs did their work, not only that they exited with zero.
 
-[Latest release](https://github.com/ahmershahdev/cronwitness/releases/latest) · [Installation](docs/install.md)
+[Website](https://ahmershahdev.github.io/cronwitness/) · [Installation](docs/install.md)
+· [Latest release](https://github.com/ahmershahdev/cronwitness/releases/latest)
 · [Wiki](https://github.com/ahmershahdev/cronwitness/wiki)
 
 ## The problem
