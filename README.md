@@ -43,6 +43,9 @@ After each Job finishes, the operator waits for the grace period and runs the ex
 When several Jobs finish between polls, the operator checks the latest one. Earlier runs without a verdict are
 marked `Unverified` because the configured outputs can change between runs.
 
+The Python schedule evaluator calculates expected run times from cron expressions, IANA time zones, and the
+CronJob suspend flag. Reporting schedule problems in Witness status is in development.
+
 | Milestone | Target | Result |
 | --- | --- | --- |
 | M1 MVP: confirm one job | 2027-08-15 | A job that exits 0 with no output is reported as contradicted. |
