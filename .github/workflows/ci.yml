@@ -31,6 +31,8 @@ jobs:
           cache-dependency-path: headlamp/package-lock.json
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
+      - name: Type-check with TypeScript 6
+        run: npm exec --ignore-scripts --yes --package typescript@6.0.3 -- tsc --noEmit
       - run: npm test
       - run: npm run build
       - run: bash scripts/package-headlamp.sh "$RUNNER_TEMP/headlamp"

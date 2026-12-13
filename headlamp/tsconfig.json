@@ -1,8 +1,19 @@
 {
-  "extends": "./node_modules/@kinvolk/headlamp-plugin/config/plugins-tsconfig.json",
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "paths": {
+      "@kinvolk/headlamp-plugin/lib/CommonComponents": [
+        "./node_modules/@kinvolk/headlamp-plugin/lib/components/common/index.d.ts"
+      ],
+      "@kinvolk/headlamp-plugin/lib/k8s/cluster": [
+        "./node_modules/@kinvolk/headlamp-plugin/lib/lib/k8s/cluster.d.ts"
+      ]
+    },
+    "skipLibCheck": true,
     "strict": true,
     "noEmit": true
   },
