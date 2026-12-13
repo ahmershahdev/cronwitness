@@ -7,7 +7,7 @@
 
 Checks that scheduled jobs did their work, not only that they exited with zero.
 
-[Website](https://ahmershahdev.github.io/cronwitness/) · [Installation](docs/install.md)
+[Website](https://cronwitness.ahmershah.dev/) · [Installation](docs/install.md)
 · [Latest release](https://github.com/ahmershahdev/cronwitness/releases/latest)
 · [Wiki](https://github.com/ahmershahdev/cronwitness/wiki)
 
@@ -151,36 +151,17 @@ The screenshots use a local sample export with synthetic data.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    CronJob --> Job
-    Job --> Operator
-    Witness --> Operator
-    Operator --> Checks[SQL, object storage, HTTP]
-    Checks --> Operator
-    Operator --> Status[Witness status and Kubernetes events]
-    Operator --> History[(Optional TimescaleDB)]
-    Operator --> Metrics[Metrics and webhook]
-    Status --> Headlamp
-    History --> API[Read-only history API]
-```
+![A CronJob creates a Job. The CronWitness operator reads finished Jobs and Witness definitions, runs
+checks, and publishes verdicts to Kubernetes, observability outputs, and optional TimescaleDB history.](docs/assets/cronwitness-architecture.png)
+
+[Architecture diagram source](docs/diagrams/architecture.mmd)
 
 The TimescaleDB hypertable uses the Witness UID, completion time, and Job UID as its composite key.
 The operator records the Kubernetes object identities with the serialized run result.
 
-```mermaid
-erDiagram
-    WITNESS_RUNS {
-        text witness_uid PK
-        timestamp finished_at PK
-        text job_uid PK
-        text namespace
-        text witness_name
-        text cron_job_name
-        text cron_job_uid
-        jsonb result
-    }
-```
+![Witness runs table with its three-column primary key, Kubernetes object identifiers, and JSON result.](docs/assets/cronwitness-history-erd.png)
+
+[History data model source](docs/diagrams/history.mmd)
 
 ## Packages
 
