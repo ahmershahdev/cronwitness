@@ -12,7 +12,7 @@ stop_operator() {
 trap stop_operator EXIT
 
 start_operator() {
-  uv run --locked kopf run --standalone --namespace default -m cronwitness.operator.handlers &
+  uv run --locked --no-build kopf run --standalone --namespace default -m cronwitness.operator.handlers &
   operator_pid=$!
 }
 
