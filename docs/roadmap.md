@@ -9,7 +9,7 @@ Target: 2027-08-15. A job that exits 0 with no output is reported as contradicte
 
 - [x] Project skeleton with uv, ruff, mypy, pytest and CI
 - [x] `Witness` resource with schema validation
-- [ ] Detect finished runs of a CronJob, including after an operator restart
+- [x] Detect finished runs of a CronJob, including after an operator restart
 - [ ] SQL check for row counts and newest timestamp on PostgreSQL
 - [ ] Object storage check for existence, size and age
 - [ ] Verdict in the status and as a Kubernetes event, proven on kind
