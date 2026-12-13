@@ -33,6 +33,7 @@ Jobs that Kubernetes still retains and deduplicates them by UID using the 32 mos
 
 Use the [Helm installation guide](docs/install.md) to deploy a namespace-scoped operator and enable the history API,
 database migrations, or metrics.
+See the [image verification guide](docs/images.md) for platform support, signatures, and SBOMs.
 
 After each Job finishes, the operator waits for the grace period and runs the expectations:
 
