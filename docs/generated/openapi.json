@@ -1,0 +1,510 @@
+{
+  "components": {
+    "schemas": {
+      "Anomaly": {
+        "properties": {
+          "expectedMax": {
+            "title": "Expectedmax",
+            "type": "number"
+          },
+          "expectedMin": {
+            "title": "Expectedmin",
+            "type": "number"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "observed": {
+            "title": "Observed",
+            "type": "number"
+          }
+        },
+        "required": [
+          "metric",
+          "observed",
+          "expectedMin",
+          "expectedMax"
+        ],
+        "title": "Anomaly",
+        "type": "object"
+      },
+      "Baseline": {
+        "properties": {
+          "median": {
+            "title": "Median",
+            "type": "number"
+          },
+          "medianAbsoluteDeviation": {
+            "title": "Medianabsolutedeviation",
+            "type": "number"
+          },
+          "samples": {
+            "title": "Samples",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "samples",
+          "median",
+          "medianAbsoluteDeviation"
+        ],
+        "title": "Baseline",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Measurement": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "NamedCheckResult": {
+        "properties": {
+          "measurements": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Measurement"
+            },
+            "title": "Measurements",
+            "type": "object"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          }
+        },
+        "required": [
+          "name",
+          "verdict",
+          "reason",
+          "measurements"
+        ],
+        "title": "NamedCheckResult",
+        "type": "object"
+      },
+      "Page_Run_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Run"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "title": "Page[Run]",
+        "type": "object"
+      },
+      "Page_WitnessSummary_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WitnessSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "title": "Page[WitnessSummary]",
+        "type": "object"
+      },
+      "Run": {
+        "properties": {
+          "anomalies": {
+            "items": {
+              "$ref": "#/components/schemas/Anomaly"
+            },
+            "title": "Anomalies",
+            "type": "array"
+          },
+          "baselines": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Baseline"
+            },
+            "title": "Baselines",
+            "type": "object"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/NamedCheckResult"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "cronJobUid": {
+            "title": "Cronjobuid",
+            "type": "string"
+          },
+          "finishedAt": {
+            "title": "Finishedat",
+            "type": "string"
+          },
+          "jobName": {
+            "title": "Jobname",
+            "type": "string"
+          },
+          "jobUid": {
+            "title": "Jobuid",
+            "type": "string"
+          },
+          "kubernetesOutcome": {
+            "enum": [
+              "Complete",
+              "Failed"
+            ],
+            "title": "Kubernetesoutcome",
+            "type": "string"
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startedat"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          },
+          "verificationNote": {
+            "title": "Verificationnote",
+            "type": "string"
+          },
+          "witnessGeneration": {
+            "title": "Witnessgeneration",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "jobName",
+          "jobUid",
+          "cronJobUid",
+          "startedAt",
+          "finishedAt",
+          "kubernetesOutcome"
+        ],
+        "title": "Run",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "Verdict": {
+        "enum": [
+          "Confirmed",
+          "Doubtful",
+          "Contradicted",
+          "Unverified"
+        ],
+        "type": "string"
+      },
+      "WitnessSummary": {
+        "properties": {
+          "cronJobName": {
+            "title": "Cronjobname",
+            "type": "string"
+          },
+          "latestRun": {
+            "$ref": "#/components/schemas/Run"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "namespace": {
+            "title": "Namespace",
+            "type": "string"
+          },
+          "uid": {
+            "title": "Uid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "namespace",
+          "name",
+          "cronJobName",
+          "latestRun"
+        ],
+        "title": "WitnessSummary",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "CronWitness API",
+    "version": "v1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "health_healthz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Health Healthz Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/v1/witnesses": {
+      "get": {
+        "operationId": "list_witnesses_v1_witnesses_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "namespace",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 63,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Namespace"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_WitnessSummary_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Witnesses with recorded runs"
+      }
+    },
+    "/v1/witnesses/{witness_uid}/runs": {
+      "get": {
+        "operationId": "list_runs_v1_witnesses__witness_uid__runs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "witness_uid",
+            "required": true,
+            "schema": {
+              "title": "Witness Uid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_Run_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List recorded runs for a Witness"
+      }
+    }
+  }
+}
