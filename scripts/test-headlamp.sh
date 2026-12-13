@@ -28,8 +28,9 @@ kubectl config view --raw --minify --flatten -o json | jq 'del(.users)' >"$fixtu
 kubectl --kubeconfig="$fixture/kubeconfig" config set-credentials fixture-viewer --token="$token"
 kubectl --kubeconfig="$fixture/kubeconfig" config set-context "$context" --user=fixture-viewer
 
-mkdir -p "$fixture/plugins/cronwitness"
-cp headlamp/dist/main.js headlamp/package.json "$fixture/plugins/cronwitness/"
+mkdir -p "$fixture/plugins"
+bash scripts/package-headlamp.sh "$fixture/archive"
+tar -xzf "$fixture"/archive/*.tar.gz -C "$fixture/plugins"
 docker run --detach --rm --name "$container" --network host \
   --user "$(id -u):$(id -g)" --env HOME=/tmp \
   --mount "type=bind,source=$fixture,target=/fixture,readonly" \
