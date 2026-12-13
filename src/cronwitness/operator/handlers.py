@@ -22,6 +22,7 @@ from cronwitness.operator.schedule_health import (
 )
 from cronwitness.operator.verification import verify_runs
 from cronwitness.store.database import RunStore, WitnessIdentity, database_engine
+from cronwitness.verdicts.anomalies import with_anomaly_verdict
 from cronwitness.verdicts.baselines import HISTORY_LIMIT, calculate_baselines
 
 GROUP = "cronwitness.ahmershah.dev"
@@ -156,7 +157,7 @@ def detect_runs(
     store: RunStore | None = memo.run_store
     if runs != previous:
         generation = int(body.meta.get("generation", 1))
-        for run in runs:
+        for index, run in enumerate(runs):
             if "checks" not in run or run["jobUid"] in reported:
                 continue
             history = previous
@@ -170,6 +171,7 @@ def detect_runs(
                 )
             run["witnessGeneration"] = generation
             run["baselines"] = calculate_baselines(run, history, generation)
+            runs[index] = with_anomaly_verdict(run)
         if store is not None:
             witness = WitnessIdentity(
                 body.meta["uid"], namespace, body.meta["name"], spec["cronJobName"]
@@ -178,9 +180,16 @@ def detect_runs(
         patch.status["runs"] = runs
     for run in runs:
         if (verdict := run.get("verdict")) and run["jobUid"] not in reported:
+            message = f"Job {run['jobName']} completed with output verdict {verdict}"
+            if anomalies := run.get("anomalies"):
+                first = anomalies[0]
+                message += (
+                    f". {first['metric']} was {first['observed']:g}, expected "
+                    f"{first['expectedMin']:g} to {first['expectedMax']:g}"
+                )
             kopf.event(
                 body,
                 type="Normal" if verdict == "Confirmed" else "Warning",
                 reason=verdict,
-                message=f"Job {run['jobName']} completed with output verdict {verdict}",
+                message=message,
             )

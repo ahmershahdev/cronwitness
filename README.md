@@ -70,6 +70,10 @@ Run results include baselines for duration and numeric check measurements. Each 
 median, and median absolute deviation for up to 20 preceding confirmed runs of the same CronJob. Editing a Witness
 starts a new output baseline for its checks.
 
+With at least five samples, a measurement outside the median's expected range makes an otherwise confirmed run
+`Doubtful`. The margin is the greater of three median absolute deviations and 10% of the median's magnitude, with
+a small numerical floor for zero baselines. Status shows the observed value and both bounds.
+
 | Milestone | Target | Result |
 | --- | --- | --- |
 | M1 MVP: confirm one job | 2027-08-15 | A job that exits 0 with no output is reported as contradicted. |
