@@ -57,6 +57,14 @@ export function witnessRows(witnesses: WitnessData[]): WitnessRow[] {
   );
 }
 
+export function cronJobWitnessRows(witnesses: WitnessData[], namespace: string, cronJob: string) {
+  return witnessRows(
+    witnesses.filter(
+      (witness) => witness.metadata.namespace === namespace && witness.spec.cronJobName === cronJob
+    )
+  );
+}
+
 export function runMeasurements(run: WitnessRun): Map<string, number> {
   const result = new Map<string, number>();
   for (const check of run.checks ?? []) {

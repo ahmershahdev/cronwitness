@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { runMeasurements, trendData, witnessRows } from '../src/model.ts';
+import { cronJobWitnessRows, runMeasurements, trendData, witnessRows } from '../src/model.ts';
 
 test('takes the latest verdict and sorts the witnessed jobs by namespace', () => {
   const rows = witnessRows([
@@ -51,4 +51,25 @@ test('supports a Witness without a recorded Job', () => {
     },
   ]);
   assert.equal(row.verdict, 'No runs');
+});
+
+test('the CronJob panel matches both name and namespace', () => {
+  const fixture = [
+    {
+      metadata: { uid: 'selected', name: 'export-check', namespace: 'production' },
+      spec: { cronJobName: 'export' },
+    },
+    {
+      metadata: { uid: 'other-job', name: 'backup-check', namespace: 'production' },
+      spec: { cronJobName: 'backup' },
+    },
+    {
+      metadata: { uid: 'other-namespace', name: 'export-check', namespace: 'staging' },
+      spec: { cronJobName: 'export' },
+    },
+  ];
+  assert.deepEqual(
+    cronJobWitnessRows(fixture, 'production', 'export').map((row) => row.uid),
+    ['selected']
+  );
 });

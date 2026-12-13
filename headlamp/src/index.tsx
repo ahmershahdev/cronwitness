@@ -1,12 +1,18 @@
-import { registerRoute, registerSidebarEntry, Router } from '@kinvolk/headlamp-plugin/lib';
+import {
+  registerDetailsViewSection,
+  registerRoute,
+  registerSidebarEntry,
+} from '@kinvolk/headlamp-plugin/lib';
 import { SectionBox, Table } from '@kinvolk/headlamp-plugin/lib/CommonComponents';
 import type { TableColumn } from '@kinvolk/headlamp-plugin/lib/CommonComponents';
 import { Alert, LinearProgress, Typography } from '@mui/material';
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { CronJobPanel } from './cronJobPanel';
 import { WitnessDetails } from './history';
 import { witnessRows } from './model';
 import type { WitnessRow } from './model';
+import { witnessDetailsRoute, witnessDetailsUrl } from './routes';
 import { Witness } from './witness';
 
 const columns: TableColumn<WitnessRow>[] = [
@@ -14,14 +20,7 @@ const columns: TableColumn<WitnessRow>[] = [
     header: 'CronJob',
     accessorKey: 'cronJob',
     Cell: ({ row: { original } }) => (
-      <Link
-        to={Router.createRouteURL('cronwitness-details', {
-          namespace: original.namespace,
-          name: original.name,
-        })}
-      >
-        {original.cronJob}
-      </Link>
+      <Link to={witnessDetailsUrl(original.namespace, original.name)}>{original.cronJob}</Link>
     ),
   },
   { header: 'Namespace', accessorKey: 'namespace' },
@@ -72,7 +71,8 @@ registerRoute({
 });
 registerRoute({
   path: '/cronwitness/:namespace/:name',
-  name: 'cronwitness-details',
+  name: witnessDetailsRoute,
   sidebar: 'cronwitness',
   component: WitnessDetails,
 });
+registerDetailsViewSection(CronJobPanel);
