@@ -56,3 +56,4 @@ Target: 2027-10-10. Someone else can install it from Artifact Hub.
 - [x] kind demo with a healthy job and a silently broken one
 - [x] v1.0.0 release
 - [x] Artifact Hub listings
+- [x] Responsive project website with installation and maintainer information

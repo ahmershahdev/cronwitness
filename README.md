@@ -97,7 +97,8 @@ The live schema is available at `/openapi.json` and checked in as [OpenAPI JSON]
 
 The [fixture accuracy report](docs/accuracy.md) shows how verdicts compare with a labelled synthetic export workload.
 
-The Headlamp plugin adds **CronWitness** to the cluster sidebar. It lists witnessed CronJobs and their latest verdicts
+The CronWitness plugin extends [Headlamp](https://headlamp.dev/), the Kubernetes dashboard. It adds **CronWitness**
+to the cluster sidebar and lists witnessed CronJobs and their latest verdicts
 using the signed-in user's Kubernetes permissions. Build it from `headlamp/` with `npm ci` and `npm run build`.
 Select a CronJob to view the recent runs in its Witness status, plot recorded numeric measurements, and inspect
 individual checks and anomalies.
@@ -194,6 +195,10 @@ Scheduling or running jobs, replacing workflow engines, log storage, general pod
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Report security problems as described in [SECURITY.md](SECURITY.md).
 
+## Maintainer
+
+[Syed Ahmer Shah](https://ahmershah.dev) · [support@ahmershah.dev](mailto:support@ahmershah.dev)
+
 ## License
 
-[Apache-2.0](LICENSE).
+Copyright © 2026 Syed Ahmer Shah. Licensed under [Apache-2.0](LICENSE).
