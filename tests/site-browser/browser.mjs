@@ -32,6 +32,14 @@ try {
   assert.equal((await page.goto(base.href, { waitUntil: "networkidle" })).status(), 200);
   await page.getByRole("heading", { name: "Find completed jobs with missing output." }).waitFor();
   await checkWidth();
+  const textStyles = await page.evaluate(() => ({
+    headings: [...document.querySelectorAll("h1, h2")].map(node => getComputedStyle(node).userSelect),
+    selection: getComputedStyle(document.querySelector(".intro"), "::selection").backgroundColor,
+    scrollbar: getComputedStyle(document.documentElement).scrollbarWidth,
+  }));
+  assert.deepEqual(textStyles.headings, ["none", "none"]);
+  assert.equal(textStyles.selection, "rgb(211, 196, 255)");
+  assert.equal(textStyles.scrollbar, "thin");
   const image = page.getByRole("img", { name: /Headlamp shows two completed exports/ });
   assert.ok(await image.evaluate(element => element.complete && element.naturalWidth > 0));
   assert.match(await page.getByRole("link", { name: "Browse the Helm chart" }).getAttribute("href"),
@@ -42,13 +50,19 @@ try {
   await page.getByRole("link", { name: "Install CronWitness" }).click();
   await page.getByRole("heading", { name: "Install CronWitness" }).waitFor();
   assert.match(await page.locator("pre").innerText(), /helm upgrade --install cronwitness/);
+  assert.equal(await page.locator("pre").evaluate(node => getComputedStyle(node).userSelect), "text");
   assert.match(await page.getByRole("link", { name: "Headlamp plugin on Artifact Hub" }).getAttribute("href"),
     /^https:\/\/artifacthub\.io\/packages\/headlamp\/cronwitness-headlamp\/cronwitness$/);
   const guideSchema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
   assert.equal(guideSchema["@type"], "BreadcrumbList");
   await checkWidth();
+  if (name === "mobile") {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await checkWidth();
+  }
   await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Home" }).click();
   await page.getByRole("heading", { name: "Find completed jobs with missing output." }).waitFor();
+  await checkWidth();
   assert.equal(page.url(), base.href);
   for (const path of ["robots.txt", "sitemap.xml", "llms.txt", "llms-full.txt"]) {
     const response = await context.request.get(new URL(path, base).href);
