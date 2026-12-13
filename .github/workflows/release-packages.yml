@@ -1,0 +1,102 @@
+name: Release packages
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/release-packages.yml
+      - charts/cronwitness/**
+      - headlamp/**
+      - pyproject.toml
+      - scripts/install-helm.sh
+      - scripts/package-headlamp.sh
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: headlamp/package-lock.json
+      - run: npm --prefix headlamp ci --ignore-scripts
+      - run: npm --prefix headlamp run build
+      - run: bash scripts/install-helm.sh
+      - name: Package the chart and Headlamp plugin
+        run: |
+          version=$(node -p 'require("./headlamp/package.json").version')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" == "v$version" ]]
+          fi
+          python_version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          [[ "$python_version" == "$version" ]]
+          output="$RUNNER_TEMP/release-packages"
+          bash scripts/package-headlamp.sh "$output"
+          chart="$RUNNER_TEMP/cronwitness"
+          cp -R charts/cronwitness "$chart"
+          cp LICENSE "$chart/LICENSE"
+          helm lint --strict "$chart"
+          helm package "$chart" --destination "$output"
+
+          cd "$output"
+          helm show chart "cronwitness-$version.tgz" | grep -Fx "version: $version"
+          helm template cronwitness "cronwitness-$version.tgz" | grep -F "image: \"ghcr.io/ahmershahdev/cronwitness:$version\""
+          sha256sum "cronwitness-$version.tgz" "cronwitness-$version.tar.gz" > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          checksum=$(cut -d ' ' -f 1 "cronwitness-$version.tar.gz.sha256")
+          cat > artifacthub-pkg.yml <<YAML
+          name: cronwitness
+          displayName: CronWitness
+          version: "$version"
+          createdAt: "$(date -u +%FT%TZ)"
+          description: View CronWitness verdicts, run history and output measurements in Headlamp.
+          license: Apache-2.0
+          homeURL: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY
+          annotations:
+            headlamp/plugin/archive-url: "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v$version/cronwitness-$version.tar.gz"
+            headlamp/plugin/archive-checksum: "sha256:$checksum"
+            headlamp/plugin/version-compat: "0.46.0"
+            headlamp/plugin/distro-compat: "in-cluster,web"
+          YAML
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-packages
+          path: ${{ runner.temp }}/release-packages/
+          if-no-files-found: error
+
+  publish-chart:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-packages
+          path: ${{ runner.temp }}/release-packages
+      - run: bash scripts/install-helm.sh
+      - name: Push the versioned chart to GHCR
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          cd "$RUNNER_TEMP/release-packages"
+          sha256sum --check SHA256SUMS
+          printf '%s' "$REGISTRY_TOKEN" | helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          helm push "cronwitness-$version.tgz" "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/charts"

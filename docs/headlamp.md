@@ -1,7 +1,8 @@
 # Install the Headlamp plugin
 
-CronWitness was tested with Headlamp 0.46.0. The Headlamp CI job publishes an archive and its SHA-256 checksum.
-Unzip the CI download and verify the archive before extracting it.
+CronWitness was tested with Headlamp 0.46.0. Download the plugin archive and its SHA-256 checksum from the
+[GitHub release](https://github.com/ahmershahdev/cronwitness/releases/tag/v1.0.0). Verify the archive before
+extracting it. The Headlamp CI job also provides a ZIP with these two files.
 
 ```sh
 sha256sum --check cronwitness-*.tar.gz.sha256

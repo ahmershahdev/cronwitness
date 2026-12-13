@@ -1,7 +1,13 @@
 # Install CronWitness
 
-The Helm chart installs the Witness CRD and one operator in the release namespace. Build the image locally and
-load it into a running kind cluster.
+The Helm chart installs the Witness CRD and one operator in the release namespace.
+
+```sh
+helm upgrade --install cronwitness oci://ghcr.io/ahmershahdev/charts/cronwitness \
+  --version 1.0.0 --namespace default --wait
+```
+
+On a development checkout, build the image locally and load it into a running kind cluster.
 
 ```sh
 docker build -t cronwitness:dev .

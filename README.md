@@ -2,6 +2,8 @@
 
 Checks that scheduled jobs did their work, not only that they exited with zero.
 
+[v1.0.0 release](https://github.com/ahmershahdev/cronwitness/releases/tag/v1.0.0) · [Installation](docs/install.md)
+
 ## The problem
 
 A nightly export hits an empty table, writes a zero-byte file and exits 0. Kubernetes marks the Job complete and every
