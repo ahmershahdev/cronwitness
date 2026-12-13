@@ -113,6 +113,19 @@ wheels = [
 ]
 
 [[package]]
+name = "anyio"
+version = "4.16.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "idna" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a1/98/7e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2/anyio-4.16.0.tar.gz", hash = "sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb", size = 310971, upload-time = "2026-11-01T11:20:07.282Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl", hash = "sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026", size = 134521, upload-time = "2026-11-01T11:20:05.59Z" },
+]
+
+[[package]]
 name = "ast-serialize"
 version = "0.13.1"
 source = { registry = "https://pypi.org/simple" }
@@ -154,6 +167,22 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/66/83/6607060659998f00afdea0d8375c1e6e2b7d515ab905090d9a5a02f48851/ast_serialize-0.13.1-cp39-abi3-win32.whl", hash = "sha256:4f98da562e5901d69c7dd30885594c5438f859edf354e9ac7517d188fb026c3a", size = 1131889, upload-time = "2026-10-17T00:04:12.953Z" },
     { url = "https://files.pythonhosted.org/packages/9f/6f/bafd6490fe7b355627fabe95f4417e3d02da93102c8552550eb9a0774e1e/ast_serialize-0.13.1-cp39-abi3-win_amd64.whl", hash = "sha256:ddf7cbc9c8abf70102c4a088efe154bb86bfb825b0a10e556d2b15972cf99bd7", size = 1171153, upload-time = "2026-10-17T00:04:14.362Z" },
     { url = "https://files.pythonhosted.org/packages/11/25/4235f4b375a67a37ac595bf478a5407a744eaf7b64113c1c3a5432b8d954/ast_serialize-0.13.1-cp39-abi3-win_arm64.whl", hash = "sha256:48f11d96c9ec71119612f8e79a8c55c12f2b136716d68347433c561d27a25f43", size = 1139035, upload-time = "2026-10-17T00:04:15.767Z" },
+]
+
+[[package]]
+name = "asyncmy"
+version = "0.3.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/9e/a1/5a39457f64760ab19c6bd02812557a2ce1c89a85116fda63f6ca72d5c74d/asyncmy-0.3.0.tar.gz", hash = "sha256:4c90459b6d27ed4c3324d3f2aa6ace3c376d89294ea80952ba2f59e5369411a4", size = 124835, upload-time = "2026-12-09T06:06:25.211Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/96/13/48a70615f46a5506fbf86076615c7a87782f52aea573dbb673c0ccbdb5be/asyncmy-0.3.0-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:824e9fe66fc315212920e6b67ef50419d2f29bb6cd548b106934fa6a04bd5894", size = 2750509, upload-time = "2026-12-09T06:05:03.346Z" },
+    { url = "https://files.pythonhosted.org/packages/c5/d1/c7e824308ee854f0d7249bc8d2aa6731c05d285737c97acffe2bd2ce7f6f/asyncmy-0.3.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:bdf4c55823e5a41a3cd852a2acdb7b675ac6b839a0aa8c66a2aaad3c6bf91b83", size = 2712986, upload-time = "2026-12-09T06:05:04.974Z" },
+    { url = "https://files.pythonhosted.org/packages/15/ae/df5ac64b05f1640c256a4d42684e5f45420596138821603884ff1d984820/asyncmy-0.3.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:067256516f382feced672a234de1285801714d87e4ecc9379499ad0239314792", size = 8399111, upload-time = "2026-12-09T06:05:06.859Z" },
+    { url = "https://files.pythonhosted.org/packages/29/5c/6b731c8289cacdf7d500dd61331442ef05b334f28ae967a6c0383ec0ff89/asyncmy-0.3.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:26ef0fb07edd4e38e9933f59ae1918ad57a14f50c5da1d4dfa386160dbb324c6", size = 8490544, upload-time = "2026-12-09T06:05:09.006Z" },
+    { url = "https://files.pythonhosted.org/packages/6a/e9/36b5cf7914994fa434837845eb288fcca304042729903a685dbaf046857e/asyncmy-0.3.0-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:1f5ebb54d5c3e93b6f8c62dae3fc29820e82045ef558d5eea84291db03a75453", size = 8070426, upload-time = "2026-12-09T06:05:11.462Z" },
+    { url = "https://files.pythonhosted.org/packages/34/76/a355f42756ed7b0f181325d9dc744e57eb700be3a6e928cb65a6c6689ba8/asyncmy-0.3.0-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:bb93ece920eaafbdbb49342da239f305b05bad05541e9ad44a223a256f899c29", size = 8243472, upload-time = "2026-12-09T06:05:13.424Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/2c/6889e80cac0ab957a4208b472313b8d11349fd42a2df1219665b41e4b242/asyncmy-0.3.0-cp313-cp313-win32.whl", hash = "sha256:a6ac2b8a4cb0c5954770ce38e082edef8816598adf175b2fa51d403c9dfac225", size = 2427626, upload-time = "2026-12-09T06:05:15.212Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/53/bd8df0efaf375664a776d9bf6cf00ca91605cc27a5eddbbc6fcb260de7c6/asyncmy-0.3.0-cp313-cp313-win_amd64.whl", hash = "sha256:73d51df9e8025c091749e82c3e8bc0ac183e820830452eab183ad348508cbbe9", size = 2566501, upload-time = "2026-12-09T06:05:16.637Z" },
 ]
 
 [[package]]
@@ -270,7 +299,9 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "aiobotocore" },
+    { name = "asyncmy" },
     { name = "croniter" },
+    { name = "httpx" },
     { name = "kopf" },
     { name = "kubernetes" },
     { name = "psycopg", extra = ["binary"] },
@@ -289,7 +320,9 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "aiobotocore", specifier = ">=3.10.0" },
+    { name = "asyncmy", specifier = ">=0.3.0" },
     { name = "croniter", specifier = ">=7.0.0" },
+    { name = "httpx", specifier = ">=0.29.0" },
     { name = "kopf", specifier = ">=1.45.2" },
     { name = "kubernetes", specifier = ">=37.0.3" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.10" },
@@ -353,6 +386,43 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/59/5e/c69f733a86a94ab10f68e496dc6b7e8bc078ebb415281d5698313e3af3a1/frozenlist-1.8.0-cp313-cp313t-win_amd64.whl", hash = "sha256:5d63a068f978fc69421fb0e6eb91a9603187527c86b7cd3f534a5b77a592b888", size = 48034, upload-time = "2025-10-06T05:37:06.343Z" },
     { url = "https://files.pythonhosted.org/packages/16/6c/be9d79775d8abe79b05fa6d23da99ad6e7763a1d080fbae7290b286093fd/frozenlist-1.8.0-cp313-cp313t-win_arm64.whl", hash = "sha256:bf0a7e10b077bf5fb9380ad3ae8ce20ef919a6ad93b4552896419ac7e1d8e042", size = 41749, upload-time = "2025-10-06T05:37:07.431Z" },
     { url = "https://files.pythonhosted.org/packages/9a/9a/e35b4a917281c0b8419d4207f4334c8e8c5dbf4f3f5f9ada73958d937dcc/frozenlist-1.8.0-py3-none-any.whl", hash = "sha256:0c18a16eab41e82c295618a77502e17b195883241c563b00f0aa5106fc4eaa0d", size = 13409, upload-time = "2025-10-06T05:38:16.721Z" },
+]
+
+[[package]]
+name = "h11"
+version = "0.16.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/01/ee/02a2c011bdab74c6fb3c75474d40b3052059d95df7e73351460c8588d963/h11-0.16.0.tar.gz", hash = "sha256:4e35b956cf45792e4caa5885e69fba00bdbc6ffafbfa020300e549b208ee5ff1", size = 101250, upload-time = "2025-04-24T03:35:25.427Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl", hash = "sha256:63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86", size = 37515, upload-time = "2025-04-24T03:35:24.344Z" },
+]
+
+[[package]]
+name = "httpcore"
+version = "1.0.9"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "certifi" },
+    { name = "h11" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/06/94/82699a10bca87a5556c9c59b5963f2d039dbd239f25bc2a63907a05a14cb/httpcore-1.0.9.tar.gz", hash = "sha256:6e34463af53fd2ab5d807f399a9b45ea31c3dfa2276f15a2c3f00afff6e176e8", size = 85484, upload-time = "2025-04-24T22:06:22.219Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7e/f5/f66802a942d491edb555dd61e3a9961140fd64c90bce1eafd741609d334d/httpcore-1.0.9-py3-none-any.whl", hash = "sha256:2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55", size = 78784, upload-time = "2025-04-24T22:06:20.566Z" },
+]
+
+[[package]]
+name = "httpx"
+version = "0.29.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+    { name = "certifi" },
+    { name = "httpcore" },
+    { name = "idna" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9a/d5/b4d2c4d397b7c0222635cd069098f232fb5cba31f6749e77b339e263b52c/httpx-0.29.0.tar.gz", hash = "sha256:700928ee6c1f4213795e67c47eba8f8553639069fea89199f71d654e38edc593", size = 141642, upload-time = "2026-11-26T15:58:37.028Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/82/c6/dddba524648da23345e446e6413530474e19e44122dba752d34ae7c4ae57/httpx-0.29.0-py3-none-any.whl", hash = "sha256:6734dcf742ced6e8018e45d3f9f7728975b6b3e1085a24f3e2c056069d858bd1", size = 73532, upload-time = "2026-11-26T15:58:35.703Z" },
 ]
 
 [[package]]

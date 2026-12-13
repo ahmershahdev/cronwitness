@@ -7,12 +7,20 @@ from typing import Any
 from pydantic import SecretStr
 
 from cronwitness.checks.base import Check, CheckContext, CheckResult, run_check
+from cronwitness.checks.http import http
+from cronwitness.checks.mysql import mysql
 from cronwitness.checks.object_storage import object_storage
 from cronwitness.checks.postgres import postgres
 from cronwitness.operator.runs import NamedCheckResult, Run
 from cronwitness.verdicts import combined_verdict
 
-CHECKS: dict[str, Check] = {"postgres": postgres, "object-storage": object_storage}
+CHECKS: dict[str, Check] = {
+    "http": http,
+    "mysql": mysql,
+    "object-storage": object_storage,
+    "postgres": postgres,
+}
+DSN_ENV = {"postgres": "CRONWITNESS_POSTGRES_DSN", "mysql": "CRONWITNESS_MYSQL_DSN"}
 
 
 async def verify_expectation(expectation: Mapping[str, Any], now: datetime) -> NamedCheckResult:
@@ -21,7 +29,8 @@ async def verify_expectation(expectation: Mapping[str, Any], now: datetime) -> N
     if check is None:
         result = CheckResult("Unverified", "Check type is unavailable")
     else:
-        dsn = os.environ.get("CRONWITNESS_POSTGRES_DSN") if check_type == "postgres" else None
+        dsn_var = DSN_ENV.get(check_type)
+        dsn = os.environ.get(dsn_var) if dsn_var else None
         context = CheckContext(
             now, expectation.get("timeoutSeconds", 10), SecretStr(dsn) if dsn else None
         )

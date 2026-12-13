@@ -7,7 +7,9 @@ requires-python = ">=3.13,<3.14"
 license = "Apache-2.0"
 dependencies = [
     "aiobotocore>=3.10.0",
+    "asyncmy>=0.3.0",
     "croniter>=7.0.0",
+    "httpx>=0.29.0",
     "kopf>=1.45.2",
     "kubernetes>=37.0.3",
     "psycopg[binary]>=3.3.10",
