@@ -62,7 +62,7 @@ jobs:
 
   kubernetes:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:18.7-alpine
@@ -95,6 +95,18 @@ jobs:
           POSTGRES_CONTAINER_ID: ${{ job.services.postgres.id }}
           CRONWITNESS_POSTGRES_DSN: >-
             host=127.0.0.1 port=${{ job.services.postgres.ports['5432'] }} user=witness_reader dbname=postgres
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: headlamp/package-lock.json
+      - run: npm ci --ignore-scripts
+        working-directory: headlamp
+      - run: npm run build
+        working-directory: headlamp
+      - run: npm run browser:install
+        working-directory: headlamp
+      - run: bash scripts/test-headlamp.sh
 
   python:
     runs-on: ubuntu-latest

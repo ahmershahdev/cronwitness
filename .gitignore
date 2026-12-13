@@ -8,6 +8,7 @@ __pycache__/
 htmlcov/
 dist/
 node_modules/
+headlamp/test-results/
 coverage/
 
 .env
