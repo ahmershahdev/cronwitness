@@ -39,6 +39,11 @@ After each Job finishes, the operator waits for the grace period and runs the ex
 - `object-storage` reads S3 object metadata. Configure `bucket`, `key`, `minBytes`, and optionally `maxAgeSeconds`.
   The operator uses the AWS credential chain and supports an S3-compatible endpoint through
   `CRONWITNESS_S3_ENDPOINT_URL`. An S3 response of 403 leaves the check unverified.
+- `http` compares the status code of a GET request with `expectedStatus` (default 200). Set `url` and optionally
+  `minBytes` to require a minimum response size. Redirects stay visible as their original status code.
+- `mysql` checks the same row-count and age limits as PostgreSQL. Set `CRONWITNESS_MYSQL_DSN` to a `mysql://`
+  connection string for a SELECT-only account. Connections verify the server's TLS certificate and hostname.
+  Use `CRONWITNESS_MYSQL_CA_FILE` for a private CA. Store date-time values in UTC.
 
 When several Jobs finish between polls, the operator checks the latest one. Earlier runs without a verdict are
 marked `Unverified` because the configured outputs can change between runs.
