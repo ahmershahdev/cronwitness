@@ -6,8 +6,7 @@ mkdir -p dist/kind-demo
 export KUBECONFIG="$PWD/dist/kind-demo/kubeconfig"
 kind create cluster --name "$cluster" --wait 120s
 docker build --tag cronwitness:demo .
-docker pull postgres:18.7-alpine
-kind load docker-image cronwitness:demo postgres:18.7-alpine --name "$cluster"
+kind load docker-image cronwitness:demo --name "$cluster"
 
 kubectl run demo-postgres --image=postgres:18.7-alpine --restart=Never \
   --env=POSTGRES_HOST_AUTH_METHOD=trust
@@ -54,5 +53,12 @@ kubectl get witness nightly-export -o json | jq -er '
   | select(. == [["export-healthy","Complete","Confirmed",3], ["export-empty","Complete","Contradicted",0]])
   | .[] | @tsv'
 witness_uid=$(kubectl get witness nightly-export -o 'jsonpath={.metadata.uid}')
-kubectl get events --field-selector "involvedObject.uid=$witness_uid" -o json \
-  | jq -e '[.items[].reason] | index("Confirmed") != null and index("Contradicted") != null'
+for reason in Confirmed Contradicted; do
+  selector="involvedObject.uid=$witness_uid,reason=$reason"
+  for attempt in {1..15}; do
+    events=$(kubectl get events --field-selector "$selector" -o json)
+    if jq -e '.items | length > 0' <<<"$events"; then break; fi
+    sleep 1
+  done
+  jq -e '.items | length > 0' <<<"$events"
+done
