@@ -9,10 +9,22 @@
     "build": "headlamp-plugin build",
     "start": "headlamp-plugin start",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs && vitest run",
+    "browser:install": "playwright install --with-deps chromium",
+    "browser:test": "playwright test"
   },
   "devDependencies": {
     "@kinvolk/headlamp-plugin": "0.14.0",
-    "typescript": "5.6.2"
+    "@playwright/test": "1.66.0",
+    "@testing-library/react": "^16.3.0",
+    "typescript": "5.6.2",
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "@vitest/coverage-istanbul": "4.1.12",
+    "tar": "8.1.8",
+    "tinypool": "2.2.0",
+    "vitest": "$vitest",
+    "webpack-dev-middleware": "7.4.6"
   }
 }

@@ -86,6 +86,7 @@ using the signed-in user's Kubernetes permissions. Build it from `headlamp/` wit
 Select a CronJob to view the recent runs in its Witness status, plot recorded numeric measurements, and inspect
 individual checks and anomalies.
 The built-in CronJob detail page also links to matching Witnesses in the same namespace and shows their verdicts.
+CI exercises the plugin components and visits the list, history, and built-in CronJob pages in Headlamp on kind.
 
 Set `CRONWITNESS_METRICS_PORT` to enable the operator's Prometheus endpoint at `/metrics`. The listener binds to
 `127.0.0.1` unless `CRONWITNESS_METRICS_ADDR` is set. The [alert rules](monitoring/alerts.yaml) cover
