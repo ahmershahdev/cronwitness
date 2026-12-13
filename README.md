@@ -44,7 +44,89 @@ CronWitness was tested with Headlamp `0.46.0`.
 [Artifact Hub][headlamp-catalog] · [Signed archive][headlamp-archive] · [Sigstore bundle][headlamp-bundle] ·
 [SHA-256 checksum][headlamp-checksum] · [Verification and installation](docs/headlamp.md)
 
-## Operator configuration
+## Headlamp views
+
+The optional CronWitness plugin adds a sidebar entry, a run history page with output charts and check details,
+and a section on Headlamp's built-in CronJob page. Its views use the signed-in user's Kubernetes permissions.
+The operator performs the checks. The plugin reads their results from Witness status.
+
+<!-- markdownlint-disable MD033 -->
+<table align="center">
+  <tr>
+    <td align="center">
+      <a href="docs/assets/cronwitness-witnesses.png">
+        <img src="docs/assets/cronwitness-witnesses.png" width="375" alt="Witness list and most recent verdict">
+      </a><br><strong>Witness list</strong>
+    </td>
+    <td align="center">
+      <a href="docs/assets/cronwitness-run-history.png">
+        <img src="docs/assets/cronwitness-run-history.png" width="375" alt="Run history for a zero-row export">
+      </a><br><strong>Run history</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="docs/assets/cronwitness-confirmed.png">
+        <img src="docs/assets/cronwitness-confirmed.png" width="375" alt="Confirmed check with three rows">
+      </a><br><strong>Check details</strong>
+    </td>
+    <td align="center">
+      <a href="docs/assets/cronwitness-cronjob.png">
+        <img src="docs/assets/cronwitness-cronjob.png" width="375" alt="Verdict on the built-in CronJob page">
+      </a><br><strong>CronJob panel</strong>
+    </td>
+  </tr>
+</table>
+<!-- markdownlint-enable MD033 -->
+
+Select a screenshot to open it at full size. All screenshots use the [kind demo](docs/demo.md) fixtures.
+
+## Architecture
+
+The namespace-scoped operator watches finished Jobs and runs the checks declared in their Witnesses.
+It writes the verdict to Kubernetes status and Events. TimescaleDB, the read-only history API, metrics,
+and webhooks are optional.
+
+<!-- markdownlint-disable MD033 -->
+<p align="center">
+  <a href="docs/assets/cronwitness-architecture.png">
+    <img src="docs/assets/cronwitness-architecture.png" width="650"
+      alt="CronJobs create Jobs that the operator checks and reports to Kubernetes, history, and alerts">
+  </a>
+</p>
+<p align="center"><a href="docs/diagrams/architecture.mmd">Architecture diagram source</a></p>
+<!-- markdownlint-enable MD033 -->
+
+### History data model
+
+TimescaleDB stores one result per Witness UID, job finish time, and Job UID. The optional history API queries
+that store. The Headlamp plugin uses recent runs from Witness status.
+
+<!-- markdownlint-disable MD033 -->
+<p align="center">
+  <a href="docs/assets/cronwitness-history-erd.png">
+    <img src="docs/assets/cronwitness-history-erd.png" width="330"
+      alt="Witness runs table with its three-column primary key, Kubernetes object identifiers, and JSON result">
+  </a>
+</p>
+<p align="center"><a href="docs/diagrams/history.mmd">History data model source</a></p>
+<!-- markdownlint-enable MD033 -->
+
+## Verdicts and operation
+
+| Verdict | Meaning |
+| --- | --- |
+| `Confirmed` | The checks met their declared expectations. |
+| `Doubtful` | The checks passed, and a measurement fell outside the learned baseline. |
+| `Contradicted` | A check found output outside a declared expectation. |
+| `Unverified` | The operator could not establish an output verdict. |
+
+See the [fixture accuracy report](docs/accuracy.md) for results from a labelled synthetic export workload.
+Use the [custom check guide](docs/custom-checks.md) to register an async Python check.
+
+<!-- markdownlint-disable MD033 -->
+<details>
+<summary>Check configuration and credentials</summary>
 
 Install the resource definition on a development cluster with
 `kubectl apply -f charts/cronwitness/crds/cronwitness.ahmershah.dev_witnesses.yaml`. A Witness references a CronJob
@@ -81,6 +163,11 @@ with the exact HTTPS `url` and a bearer `token` for HTTP.
 When several Jobs finish between polls, the operator checks the latest one. Earlier runs without a verdict are
 marked `Unverified` because the configured outputs can change between runs.
 
+</details>
+
+<details>
+<summary>Schedule, history API, and alerts</summary>
+
 The operator records missed, late, overlapping, and stuck runs in `status.schedule.findings` with reasons. It checks
 the CronJob schedule, time zone, suspend flag, starting deadline, and concurrency policy. On clusters where the
 controller uses a default time zone other than UTC, set `CRONWITNESS_DEFAULT_TIME_ZONE` to match it when CronJobs
@@ -108,14 +195,6 @@ The live schema is available at `/openapi.json` and checked in as [OpenAPI JSON]
 
 The [fixture accuracy report](docs/accuracy.md) shows how verdicts compare with a labelled synthetic export workload.
 
-The CronWitness plugin extends [Headlamp](https://headlamp.dev/), the Kubernetes dashboard. It adds **CronWitness**
-to the cluster sidebar and lists witnessed CronJobs and their latest verdicts
-using the signed-in user's Kubernetes permissions. Build it from `headlamp/` with `npm ci` and `npm run build`.
-Select a CronJob to view the recent runs in its Witness status, plot recorded numeric measurements, and inspect
-individual checks and anomalies.
-The built-in CronJob detail page also links to matching Witnesses in the same namespace and shows their verdicts.
-CI exercises the plugin components and visits the list, history, and built-in CronJob pages in Headlamp on kind.
-
 Set `CRONWITNESS_METRICS_PORT` to enable the operator's Prometheus endpoint at `/metrics`. The listener binds to
 `127.0.0.1` unless `CRONWITNESS_METRICS_ADDR` is set. The [alert rules](monitoring/alerts.yaml) cover
 contradicted or doubtful output, unavailable checks, and missed schedules.
@@ -123,6 +202,9 @@ contradicted or doubtful output, unavailable checks, and missed schedules.
 Set `CRONWITNESS_WEBHOOK_URL` to receive verdict changes. The first recorded verdict establishes the starting state.
 Each change carries a stable `Idempotency-Key`; unsuccessful deliveries are retried. An optional bearer credential
 in `CRONWITNESS_WEBHOOK_TOKEN` requires an HTTPS endpoint.
+
+</details>
+<!-- markdownlint-enable MD033 -->
 
 ## Stack
 
@@ -132,39 +214,6 @@ in `CRONWITNESS_WEBHOOK_TOKEN` requires an HTTPS endpoint.
 | History and API | TimescaleDB, SQLAlchemy, Alembic, FastAPI |
 | Headlamp plugin | TypeScript, React, Headlamp plugin SDK, Playwright |
 | Packaging and verification | Helm, kind, uv, npm, GitHub Actions, Sigstore |
-
-## Headlamp screenshots
-
-<!-- markdownlint-disable MD033 -->
-<table>
-  <tr><th>Witnessed CronJobs</th><th>Run history</th></tr>
-  <tr>
-    <td><img src="docs/assets/cronwitness-witnesses.png" width="480" alt="Witness list and most recent verdict"></td>
-    <td><img src="docs/assets/cronwitness-run-history.png" width="480" alt="Run history for a zero-row export"></td>
-  </tr>
-  <tr><th>Confirmed check</th><th>CronJob detail panel</th></tr>
-  <tr>
-    <td><img src="docs/assets/cronwitness-confirmed.png" width="480" alt="Confirmed run check with three rows"></td>
-    <td><img src="docs/assets/cronwitness-cronjob.png" width="480" alt="Verdict on the built-in CronJob page"></td>
-  </tr>
-</table>
-<!-- markdownlint-enable MD033 -->
-
-The screenshots use a local sample export with synthetic data.
-
-## Architecture
-
-![A CronJob creates a Job. The CronWitness operator reads finished Jobs and Witness definitions, runs
-checks, and publishes verdicts to Kubernetes, observability outputs, and optional TimescaleDB history.](docs/assets/cronwitness-architecture.png)
-
-[Architecture diagram source](docs/diagrams/architecture.mmd)
-
-The TimescaleDB hypertable uses the Witness UID, completion time, and Job UID as its composite key.
-The operator records the Kubernetes object identities with the serialized run result.
-
-![Witness runs table with its three-column primary key, Kubernetes object identifiers, and JSON result.](docs/assets/cronwitness-history-erd.png)
-
-[History data model source](docs/diagrams/history.mmd)
 
 ## Release status
 
