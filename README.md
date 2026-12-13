@@ -31,7 +31,8 @@ Run the operator against the default namespace of a development cluster with
 `uv run kopf run --standalone --namespace default -m cronwitness.operator.handlers`. On startup it reconciles
 Jobs that Kubernetes still retains and deduplicates them by UID using the 32 most recent runs in the Witness status.
 
-On kind, use the [Helm installation guide](docs/install.md) to build and install the namespace-scoped operator.
+Use the [Helm installation guide](docs/install.md) to deploy a namespace-scoped operator and enable the history API,
+database migrations, or metrics.
 
 After each Job finishes, the operator waits for the grace period and runs the expectations:
 

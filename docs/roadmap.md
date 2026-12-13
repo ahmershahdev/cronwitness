@@ -49,7 +49,7 @@ Target: 2027-09-26. See it where you already look at the cluster.
 
 Target: 2027-10-10. Someone else can install it from Artifact Hub.
 
-- [ ] Helm chart with a values schema and least-privilege RBAC
+- [x] Helm chart with a values schema and least-privilege RBAC
 - [ ] Signed multi-arch images with an SBOM
 - [ ] Packaged Headlamp plugin with a checksum
 - [ ] Guide for writing a custom check, with a working example

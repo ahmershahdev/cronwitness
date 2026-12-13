@@ -17,3 +17,22 @@ The service account has no API access to that environment Secret unless it also 
 
 Helm retains the Witness CRD and its resources on uninstall. Apply the CRD from the new chart before upgrading if
 its schema changes.
+
+## History and metrics
+
+Use an existing TimescaleDB database. Each of the following Secrets belongs in the release namespace and contains
+a `CRONWITNESS_STORE_DSN` key with a PostgreSQL connection URL.
+
+| Value | Database access |
+| --- | --- |
+| `history.migrationSecret` | Owns the history schema and can run Alembic during install and upgrade |
+| `operator.envFromSecret` | Can read and insert rows in `witness_runs` |
+| `history.apiSecret` | Can read rows in `witness_runs` |
+
+The migration installs TimescaleDB if needed. An administrator can install the extension before granting the
+migration role schema access. Set the migration Secret or run `alembic upgrade head` before starting persistent
+history. Set `history.apiSecret` to deploy the read-only API as a ClusterIP Service at `<release>-api:8080`.
+Use your own authentication and authorization before exposing the API outside the cluster.
+
+Set `metrics.enabled=true` to serve Prometheus metrics at `<release>-metrics:9090/metrics` within the cluster.
+Use the [example alert rules](../monitoring/alerts.yaml) with your Prometheus configuration.
