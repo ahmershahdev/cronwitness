@@ -12,7 +12,7 @@ Target: 2027-08-15. A job that exits 0 with no output is reported as contradicte
 - [x] Detect finished runs of a CronJob, including after an operator restart
 - [x] SQL check for row counts and newest timestamp on PostgreSQL
 - [x] Object storage check for existence, size and age
-- [ ] Verdict in the status and as a Kubernetes event, proven on kind
+- [x] Verdict in the status and as a Kubernetes event, proven on kind
 
 ## M2 Missed, late and stuck runs
 

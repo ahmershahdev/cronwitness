@@ -17,6 +17,14 @@ jobs:
   kubernetes:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432/tcp
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,6 +40,15 @@ jobs:
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - run: kind create cluster --wait 120s
       - run: bash scripts/test-witness-crd.sh
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+      - run: uv sync --locked
+      - run: bash scripts/test-operator.sh
+        env:
+          POSTGRES_CONTAINER_ID: ${{ job.services.postgres.id }}
+          CRONWITNESS_POSTGRES_DSN: >-
+            host=127.0.0.1 port=${{ job.services.postgres.ports[5432] }} user=witness_reader dbname=postgres
 
   python:
     runs-on: ubuntu-latest
