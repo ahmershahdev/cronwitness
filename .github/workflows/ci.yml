@@ -133,6 +133,14 @@ jobs:
       - run: uv run mypy
       - run: uv run pytest
       - run: uv run --locked --no-build python scripts/report_accuracy.py --check
+      - name: Install the example check
+        run: |
+          uv build --wheel --out-dir "$RUNNER_TEMP/check-wheel" examples/manifest-check
+          uv pip install --no-build --no-deps --target "$RUNNER_TEMP/check-plugins" "$RUNNER_TEMP"/check-wheel/*.whl
+      - name: Discover the installed check
+        run: uv run --no-sync python -c 'from cronwitness.checks.extensions import extension; assert extension("report-manifest")'
+        env:
+          PYTHONPATH: ${{ runner.temp }}/check-plugins
 
   docs:
     runs-on: ubuntu-latest

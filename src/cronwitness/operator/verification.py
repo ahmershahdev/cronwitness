@@ -7,6 +7,7 @@ from typing import Any
 from pydantic import SecretStr
 
 from cronwitness.checks.base import Check, CheckContext, CheckResult, run_check
+from cronwitness.checks.extensions import extension
 from cronwitness.checks.http import http
 from cronwitness.checks.mysql import mysql
 from cronwitness.checks.object_storage import object_storage
@@ -28,7 +29,7 @@ async def verify_expectation(
     expectation: Mapping[str, Any], now: datetime, read_credential: ReadCredential | None = None
 ) -> NamedCheckResult:
     check_type = expectation["type"]
-    check = CHECKS.get(check_type)
+    check = CHECKS.get(check_type) or extension(check_type)
     if check is None:
         result = CheckResult("Unverified", "Check type is unavailable")
     else:
