@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/release-packages.yml
       - charts/cronwitness/**
+      - catalog/headlamp/**
       - headlamp/**
       - pyproject.toml
       - scripts/install-helm.sh
@@ -62,6 +63,23 @@ jobs:
           description: View CronWitness verdicts, run history and output measurements in Headlamp.
           license: Apache-2.0
           homeURL: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY
+          logoURL: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-logo.png
+          keywords:
+            - cronjob
+            - headlamp
+            - observability
+          links:
+            - name: Helm chart
+              url: https://artifacthub.io/packages/helm/cronwitness/cronwitness
+            - name: Installation guide
+              url: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/docs/headlamp.md
+            - name: Sigstore verification bundle
+              url: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v$version/cronwitness-$version.tar.gz.sigstore.json
+          screenshots:
+            - title: Witnessed CronJobs and their latest verdicts
+              url: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-witnesses.png
+            - title: Output measurements, run history and check details
+              url: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-run-history.png
           annotations:
             headlamp/plugin/archive-url: "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v$version/cronwitness-$version.tar.gz"
             headlamp/plugin/archive-checksum: "sha256:$checksum"
@@ -82,6 +100,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -91,7 +110,11 @@ jobs:
           name: release-packages
           path: ${{ runner.temp }}/release-packages
       - run: bash scripts/install-helm.sh
-      - name: Push the versioned chart to GHCR
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.6
+      - name: Push and sign the versioned chart
+        shell: bash
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -99,4 +122,43 @@ jobs:
           cd "$RUNNER_TEMP/release-packages"
           sha256sum --check SHA256SUMS
           printf '%s' "$REGISTRY_TOKEN" | helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          helm push "cronwitness-$version.tgz" "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/charts"
+          registry="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/charts"
+          pushed=$(helm push "cronwitness-$version.tgz" "oci://$registry" 2>&1)
+          printf '%s\n' "$pushed"
+          digest=$(awk '/^Digest: / { print $2 }' <<< "$pushed")
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          reference="$registry/cronwitness@$digest"
+          cosign sign --yes "$reference"
+          cosign verify --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$reference"
+
+  sign-headlamp:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-packages
+          path: ${{ runner.temp }}/release-packages
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.6
+      - name: Sign and verify the Headlamp archive
+        run: |
+          cd "$RUNNER_TEMP/release-packages"
+          sha256sum --check SHA256SUMS
+          archive="cronwitness-${GITHUB_REF_NAME#v}.tar.gz"
+          cosign sign-blob --yes --bundle "$archive.sigstore.json" "$archive"
+          cosign verify-blob --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$archive"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: headlamp-signature
+          path: ${{ runner.temp }}/release-packages/*.sigstore.json
+          if-no-files-found: error

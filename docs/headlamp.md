@@ -1,12 +1,18 @@
 # Install the Headlamp plugin
 
 CronWitness was tested with Headlamp 0.46.0. Download the plugin archive and its SHA-256 checksum from the
-[GitHub release](https://github.com/ahmershahdev/cronwitness/releases/tag/v1.0.0). Verify the archive before
-extracting it. The Headlamp CI job also provides a ZIP with these two files.
+[GitHub release](https://github.com/ahmershahdev/cronwitness/releases/latest). For v1.0.1 and later, also download
+the corresponding `.tar.gz.sigstore.json` verification bundle.
 
 ```sh
-sha256sum --check cronwitness-*.tar.gz.sha256
-tar -xzf cronwitness-*.tar.gz --directory "$HEADLAMP_PLUGINS_DIR"
+version=1.0.1
+archive="cronwitness-$version.tar.gz"
+workflow=https://github.com/ahmershahdev/cronwitness/.github/workflows/release-packages.yml
+sha256sum --check "$archive.sha256"
+cosign verify-blob --bundle "$archive.sigstore.json" \
+  --certificate-identity "$workflow@refs/tags/v$version" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com "$archive"
+tar -xzf "$archive" --directory "$HEADLAMP_PLUGINS_DIR"
 ```
 
 Set `HEADLAMP_PLUGINS_DIR` to your installation's plugin directory, then restart Headlamp. The CronWitness sidebar
