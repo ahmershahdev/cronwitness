@@ -1,0 +1,7 @@
+image:
+  repository: ghcr.io/ahmershahdev/cronwitness
+  tag: ""
+  pullPolicy: IfNotPresent
+operator:
+  secretNames: []
+  envFromSecret: ""
