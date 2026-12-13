@@ -9,6 +9,19 @@ export interface WitnessRun {
   finishedAt: string;
   kubernetesOutcome: 'Complete' | 'Failed';
   verdict?: Verdict;
+  verificationNote?: string;
+  checks?: Array<{
+    name: string;
+    verdict: Verdict;
+    reason: string;
+    measurements: Record<string, string | number | boolean>;
+  }>;
+  anomalies?: Array<{
+    metric: string;
+    observed: number;
+    expectedMin: number;
+    expectedMax: number;
+  }>;
 }
 
 export interface WitnessData extends KubeObjectInterface {
@@ -33,7 +46,7 @@ export function witnessRows(witnesses: WitnessData[]): WitnessRow[] {
       name: metadata.name,
       namespace: metadata.namespace,
       cronJob: spec.cronJobName,
-      verdict: run ? (run.verdict ?? 'Pending') : 'No runs',
+      verdict: run ? run.verdict ?? 'Pending' : 'No runs',
     };
   });
   return rows.sort(
@@ -42,4 +55,27 @@ export function witnessRows(witnesses: WitnessData[]): WitnessRow[] {
       left.cronJob.localeCompare(right.cronJob) ||
       left.name.localeCompare(right.name)
   );
+}
+
+export function runMeasurements(run: WitnessRun): Map<string, number> {
+  const result = new Map<string, number>();
+  for (const check of run.checks ?? []) {
+    for (const [name, value] of Object.entries(check.measurements)) {
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        result.set(`${check.name}.${name}`, value);
+      }
+    }
+  }
+  if (run.startedAt) {
+    const seconds = (Date.parse(run.finishedAt) - Date.parse(run.startedAt)) / 1000;
+    if (Number.isFinite(seconds) && seconds >= 0) result.set('durationSeconds', seconds);
+  }
+  return result;
+}
+
+export function trendData(runs: WitnessRun[], metric: string) {
+  return runs.map((run) => ({
+    finishedAt: run.finishedAt,
+    value: runMeasurements(run).get(metric) ?? null,
+  }));
 }
