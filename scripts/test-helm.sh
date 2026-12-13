@@ -17,6 +17,13 @@ docker build --tag cronwitness:chart-test .
 kind load docker-image cronwitness:chart-test --name "${context#kind-}"
 namespace=cw-chart-test
 kubectl create namespace "$namespace"
+diagnostics() {
+  if [[ "$?" != 0 ]]; then
+    kubectl --namespace="$namespace" describe pods >&2 || true
+    kubectl --namespace="$namespace" logs deployment/cronwitness --tail=80 >&2 || true
+  fi
+}
+trap diagnostics EXIT
 kubectl label namespace "$namespace" pod-security.kubernetes.io/enforce=restricted
 helm upgrade --install cronwitness "$chart" --namespace "$namespace" --wait --timeout 120s \
   --set image.repository=cronwitness --set image.tag=chart-test --set image.pullPolicy=Never \
