@@ -18,6 +18,8 @@ class JobMetadata(BaseModel):
     uid: str
     name: str
     owners: list[Owner] = Field(default_factory=list, alias="ownerReferences")
+    created_at: AwareDatetime | None = Field(default=None, alias="creationTimestamp")
+    annotations: dict[str, str] = Field(default_factory=dict)
 
 
 class JobCondition(BaseModel):
@@ -55,14 +57,18 @@ class Run(TypedDict):
     verificationNote: NotRequired[str]
 
 
-def finished_run(job: Job, cron_job_uid: str) -> Run | None:
-    if not any(
+def owned_by(job: Job, cron_job_uid: str) -> bool:
+    return any(
         owner.controller
         and owner.kind == "CronJob"
         and owner.api_version == "batch/v1"
         and owner.uid == cron_job_uid
         for owner in job.metadata.owners
-    ):
+    )
+
+
+def finished_run(job: Job, cron_job_uid: str) -> Run | None:
+    if not owned_by(job, cron_job_uid):
         return None
 
     for condition in job.status.conditions:
