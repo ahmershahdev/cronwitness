@@ -1,35 +1,50 @@
 <!-- markdownlint-disable MD033 -->
-<h1 align="center">
-  <img src="docs/assets/cronwitness-logo.png" width="128" alt="CronWitness clock and check mark"><br>
-  CronWitness
-</h1>
+<p align="center">
+  <img src="docs/assets/cronwitness-logo.png" width="96" alt="CronWitness clock and check mark">
+</p>
+<h1 align="center">CronWitness</h1>
+<p align="center">Verify what your Kubernetes CronJobs produce.</p>
+<p align="center">
+  <a href="https://cronwitness.ahmershah.dev/">Website</a> ·
+  <a href="docs/install.md">Installation</a> ·
+  <a href="https://github.com/ahmershahdev/cronwitness/wiki">Wiki</a> ·
+  <a href="https://github.com/ahmershahdev/cronwitness/releases/latest">Latest release</a>
+</p>
 <!-- markdownlint-enable MD033 -->
 
-Checks that scheduled jobs did their work, not only that they exited with zero.
+## What it does
 
-[Website](https://cronwitness.ahmershah.dev/) · [Installation](docs/install.md)
-· [Latest release](https://github.com/ahmershahdev/cronwitness/releases/latest)
-· [Wiki](https://github.com/ahmershahdev/cronwitness/wiki)
+CronWitness is a Kubernetes operator for checking scheduled job output. A nightly export can exit successfully
+and still write zero rows. A `Witness` tells CronWitness what the job should produce. After the job finishes,
+the operator checks its output and records a verdict alongside the Kubernetes job result.
 
-## The problem
+- Check PostgreSQL and MySQL rows, S3-compatible objects, and HTTP responses without changing job code.
+- Detect missed, late, overlapping, and stuck runs. Compare numeric output and run duration with recent history.
+- Read verdicts from Kubernetes, explore them in the optional Headlamp plugin, or alert through Prometheus
+  and a webhook.
 
-A nightly export hits an empty table, writes a zero-byte file and exits 0. Kubernetes marks the Job complete and every
-dashboard stays green. Monitoring usually watches for missed and failed runs, not for what the job was supposed to
-produce, so silent failures are found by whoever needed the data.
+## Quick start
 
-## What makes it different
+Install chart `1.0.3` in the namespace containing the CronJobs you want to observe. It runs CronWitness `1.0.2`.
 
-- Jobs declare what they should produce, and CronWitness checks it after every run
-- Built-in checks for SQL results, object storage files, HTTP endpoints and data freshness
-- Compares each run with that job's own history, so a 90% drop in rows stands out
-- Works without changing the job's image or code
-- Results appear in the cluster status, in metrics and in Headlamp
+```sh
+helm upgrade --install cronwitness oci://ghcr.io/ahmershahdev/charts/cronwitness \
+  --version 1.0.3 --namespace default --wait
+```
 
-## Status
+Create a `Witness` in the release namespace and inspect its status with `kubectl get witnesses -n default`.
+The [kind demo](docs/demo.md) shows two successful jobs whose output earns different verdicts.
+See the [installation guide](docs/install.md) for chart verification, credentials, history, and metrics.
 
-Kubernetes validates namespaced `Witness` resources in the `cronwitness.ahmershah.dev/v1alpha1` API. The operator
-records the Kubernetes result and output verdict separately in `status.runs` and publishes a Kubernetes Event for
-each verdict. Milestone tasks are in [docs/roadmap.md](docs/roadmap.md).
+### Get the signed Headlamp plugin
+
+Install CronWitness `1.0.2` from the Headlamp catalog or download the archive to verify it yourself.
+CronWitness was tested with Headlamp `0.46.0`.
+
+[Artifact Hub][headlamp-catalog] · [Signed archive][headlamp-archive] · [Sigstore bundle][headlamp-bundle] ·
+[SHA-256 checksum][headlamp-checksum] · [Verification and installation](docs/headlamp.md)
+
+## Operator configuration
 
 Install the resource definition on a development cluster with
 `kubectl apply -f charts/cronwitness/crds/cronwitness.ahmershah.dev_witnesses.yaml`. A Witness references a CronJob
@@ -40,12 +55,8 @@ Run the operator against the default namespace of a development cluster with
 `uv run kopf run --standalone --namespace default -m cronwitness.operator.handlers`. On startup it reconciles
 Jobs that Kubernetes still retains and deduplicates them by UID using the 32 most recent runs in the Witness status.
 
-Use the [Helm installation guide](docs/install.md) to deploy a namespace-scoped operator and enable the history API,
-database migrations, or metrics.
-See the [image verification guide](docs/images.md) for platform support, signatures, and SBOMs.
-The [Headlamp guide](docs/headlamp.md) covers the plugin archive and its checksum.
-Use the [custom check guide](docs/custom-checks.md) to register an async Python check.
-The [kind demo](docs/demo.md) runs two successful Jobs and shows how CronWitness catches the empty export.
+Kubernetes validates namespaced `Witness` resources in the `cronwitness.ahmershah.dev/v1alpha1` API. The operator
+records the Kubernetes result and output verdict separately in `status.runs` and publishes an Event for each verdict.
 
 After each Job finishes, the operator waits for the grace period and runs the expectations:
 
@@ -113,14 +124,6 @@ Set `CRONWITNESS_WEBHOOK_URL` to receive verdict changes. The first recorded ver
 Each change carries a stable `Idempotency-Key`; unsuccessful deliveries are retried. An optional bearer credential
 in `CRONWITNESS_WEBHOOK_TOKEN` requires an HTTPS endpoint.
 
-| Milestone | Target | Result |
-| --- | --- | --- |
-| M1 MVP: confirm one job | 2027-08-15 | A job that exits 0 with no output is reported as contradicted. |
-| M2 Missed, late and stuck runs | 2027-08-29 | Every way a schedule can go wrong. |
-| M3 History and anomalies | 2027-09-12 | Compare each run with the ones before it. |
-| M4 Headlamp plugin and alerts | 2027-09-26 | See it where you already look at the cluster. |
-| M5 Packaging and v1.0.0 | 2027-10-10 | Someone else can install it from Artifact Hub. |
-
 ## Stack
 
 | Component | Stack |
@@ -163,10 +166,12 @@ The operator records the Kubernetes object identities with the serialized run re
 
 [History data model source](docs/diagrams/history.mmd)
 
-## Packages
+## Release status
 
-Find the [CronWitness Helm chart](https://artifacthub.io/packages/helm/cronwitness/cronwitness) and
-[Headlamp plugin](https://artifacthub.io/packages/headlamp/cronwitness-headlamp/cronwitness) on Artifact Hub.
+CronWitness has shipped v1 and completed all five milestones in the [roadmap](docs/roadmap.md).
+Find the [Helm chart](https://artifacthub.io/packages/helm/cronwitness/cronwitness) and
+[Headlamp plugin][headlamp-catalog] on Artifact Hub. See the [image guide](docs/images.md) for signed container
+images and SBOMs.
 
 ## Out of scope
 
@@ -183,3 +188,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Report security problems as descr
 ## License
 
 Copyright © 2026 Syed Ahmer Shah. Licensed under [Apache-2.0](LICENSE).
+
+[headlamp-catalog]: https://artifacthub.io/packages/headlamp/cronwitness-headlamp/cronwitness
+[headlamp-archive]: https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.2/cronwitness-1.0.2.tar.gz
+[headlamp-bundle]: https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.2/cronwitness-1.0.2.tar.gz.sigstore.json
+[headlamp-checksum]: https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.2/cronwitness-1.0.2.tar.gz.sha256
