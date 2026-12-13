@@ -1,0 +1,29 @@
+name: cronwitness
+displayName: CronWitness
+version: "1.0.1"
+createdAt: "2026-12-13T16:26:18Z"
+description: View CronWitness verdicts, run history and output measurements in Headlamp.
+license: Apache-2.0
+homeURL: https://github.com/ahmershahdev/cronwitness
+logoURL: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-logo.png
+keywords:
+  - cronjob
+  - headlamp
+  - observability
+links:
+  - name: Helm chart
+    url: https://artifacthub.io/packages/helm/cronwitness/cronwitness
+  - name: Installation guide
+    url: https://github.com/ahmershahdev/cronwitness/blob/main/docs/headlamp.md
+  - name: Sigstore verification bundle
+    url: https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.1/cronwitness-1.0.1.tar.gz.sigstore.json
+screenshots:
+  - title: Witnessed CronJobs and their latest verdicts
+    url: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-witnesses.png
+  - title: Output measurements, run history and check details
+    url: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-run-history.png
+annotations:
+  headlamp/plugin/archive-url: "https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.1/cronwitness-1.0.1.tar.gz"
+  headlamp/plugin/archive-checksum: "sha256:3edcf1117cbd2b0e5d89ba4d6281189b920534424c33563fd28da0cd3f1dd189"
+  headlamp/plugin/version-compat: "0.46.0"
+  headlamp/plugin/distro-compat: "in-cluster,web"

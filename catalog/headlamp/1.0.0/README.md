@@ -13,11 +13,12 @@ passed or failed. The built-in CronJob details page also shows a CronWitness pan
 ## Install the plugin
 
 Download the archive and its SHA-256 file from the
-[release downloads](https://github.com/ahmershahdev/cronwitness/releases). Run the following in the download directory.
+[v1.0.0 release](https://github.com/ahmershahdev/cronwitness/releases/tag/v1.0.0).
+Run the following in the download directory.
 
 ```sh
-sha256sum --check cronwitness-*.tar.gz.sha256
-tar -xzf cronwitness-*.tar.gz --directory "$HEADLAMP_PLUGINS_DIR"
+sha256sum --check cronwitness-1.0.0.tar.gz.sha256
+tar -xzf cronwitness-1.0.0.tar.gz --directory "$HEADLAMP_PLUGINS_DIR"
 ```
 
 Set `HEADLAMP_PLUGINS_DIR` to your Headlamp installation's plugin directory, then restart Headlamp.
