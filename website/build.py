@@ -118,7 +118,9 @@ def build(output: Path, base: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--url", required=True)
     options = parser.parse_args()
-    build(options.output, options.url)
+    destination = (ROOT / "dist" / "site").resolve()
+    if not destination.is_relative_to(ROOT):
+        parser.error("Site output must stay inside the checkout")
+    build(destination, options.url)
