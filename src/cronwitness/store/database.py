@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import cast
 
 from sqlalchemy import Column, DateTime, MetaData, Table, Text, create_engine, select, tuple_
-from sqlalchemy.dialects.postgresql import JSONB, insert
+from sqlalchemy.dialects.postgresql import JSONB, distinct_on, insert
 from sqlalchemy.engine import URL, Engine, make_url
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -30,6 +30,12 @@ class WitnessIdentity:
     namespace: str
     name: str
     cron_job_name: str
+
+
+@dataclass(frozen=True)
+class LatestWitness:
+    identity: WitnessIdentity
+    run: Run
 
 
 def database_url(dsn: str) -> URL:
@@ -101,6 +107,7 @@ class RunStore:
         *,
         limit: int = 100,
         before: datetime | None = None,
+        before_job_uid: str | None = None,
         cron_job_uid: str | None = None,
         confirmed_only: bool = False,
     ) -> list[Run]:
@@ -110,7 +117,11 @@ class RunStore:
             .order_by(RUNS.c.finished_at.desc(), RUNS.c.job_uid.desc())
             .limit(limit)
         )
-        if before is not None:
+        if before is not None and before_job_uid is not None:
+            query = query.where(
+                tuple_(RUNS.c.finished_at, RUNS.c.job_uid) < (before, before_job_uid)
+            )
+        elif before is not None:
             query = query.where(RUNS.c.finished_at < before)
         if cron_job_uid is not None:
             query = query.where(RUNS.c.cron_job_uid == cron_job_uid)
@@ -121,3 +132,31 @@ class RunStore:
             )
         with self.engine.connect() as connection:
             return [cast(Run, result) for result in connection.scalars(query)]
+
+    def latest_witnesses(
+        self, *, namespace: str | None, limit: int, before: tuple[datetime, str] | None = None
+    ) -> list[LatestWitness]:
+        latest = (
+            select(RUNS)
+            .ext(distinct_on(RUNS.c.witness_uid))
+            .order_by(RUNS.c.witness_uid, RUNS.c.finished_at.desc(), RUNS.c.job_uid.desc())
+        )
+        if namespace is not None:
+            latest = latest.where(RUNS.c.namespace == namespace)
+        rows = latest.subquery()
+        query = (
+            select(rows).order_by(rows.c.finished_at.desc(), rows.c.witness_uid.desc()).limit(limit)
+        )
+        if before is not None:
+            query = query.where(tuple_(rows.c.finished_at, rows.c.witness_uid) < before)
+
+        with self.engine.connect() as connection:
+            return [
+                LatestWitness(
+                    WitnessIdentity(
+                        row.witness_uid, row.namespace, row.witness_name, row.cron_job_name
+                    ),
+                    cast(Run, row.result),
+                )
+                for row in connection.execute(query)
+            ]
