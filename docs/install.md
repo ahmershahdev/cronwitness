@@ -7,13 +7,13 @@ helm upgrade --install cronwitness oci://ghcr.io/ahmershahdev/charts/cronwitness
   --version 1.0.1 --namespace default --wait
 ```
 
-To verify the chart's Sigstore signature with Cosign, select the release version and check the identity of
-the GitHub Actions release workflow.
+To verify the v1.0.1 chart's Sigstore signature with Cosign, check the identity of the GitHub Actions release
+workflow on the main branch.
 
 ```sh
 version=1.0.1
 workflow=https://github.com/ahmershahdev/cronwitness/.github/workflows/release-packages.yml
-cosign verify --certificate-identity "$workflow@refs/tags/v$version" \
+cosign verify --certificate-identity "$workflow@refs/heads/main" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   "ghcr.io/ahmershahdev/charts/cronwitness:$version"
 ```
