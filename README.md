@@ -85,6 +85,7 @@ The Headlamp plugin adds **CronWitness** to the cluster sidebar. It lists witnes
 using the signed-in user's Kubernetes permissions. Build it from `headlamp/` with `npm ci` and `npm run build`.
 Select a CronJob to view the recent runs in its Witness status, plot recorded numeric measurements, and inspect
 individual checks and anomalies.
+The built-in CronJob detail page also links to matching Witnesses in the same namespace and shows their verdicts.
 
 | Milestone | Target | Result |
 | --- | --- | --- |
