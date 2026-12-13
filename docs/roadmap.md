@@ -21,7 +21,7 @@ Target: 2027-08-29. Every way a schedule can go wrong.
 - [x] Expected run times from the schedule, time zone and suspend flag
 - [x] Missed, late, overlapping and stuck runs with clear reasons
 - [x] HTTP and MySQL checks behind the same interface
-- [ ] Credentials from Secrets, with a test that they never reach logs
+- [x] Credentials from Secrets, with a test that they never reach logs
 - [ ] Time tests for daylight saving changes and controller downtime
 
 ## M3 History and anomalies
