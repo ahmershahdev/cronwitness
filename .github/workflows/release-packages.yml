@@ -12,12 +12,23 @@ on:
       - scripts/package-headlamp.sh
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      chart_version:
+        description: Published Helm chart version
+        required: true
+        type: string
+      chart_digest:
+        description: Expected OCI manifest digest
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 jobs:
   package:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -113,6 +124,11 @@ jobs:
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           cosign-release: v3.1.6
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Push and sign the versioned chart
         shell: bash
         env:
@@ -128,6 +144,40 @@ jobs:
           digest=$(awk '/^Digest: / { print $2 }' <<< "$pushed")
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
           reference="$registry/cronwitness@$digest"
+          cosign sign --yes "$reference"
+          cosign verify --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$reference"
+
+  sign-published-chart:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'ahmershahdev/cronwitness'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
+        with:
+          version: 1.4.0
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.6
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify the published digest and sign it
+        env:
+          VERSION: ${{ inputs.chart_version }}
+          EXPECTED_DIGEST: ${{ inputs.chart_digest }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$EXPECTED_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          repository="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/charts/cronwitness"
+          [[ "$(oras resolve "$repository:$VERSION")" == "$EXPECTED_DIGEST" ]]
+          reference="$repository@$EXPECTED_DIGEST"
           cosign sign --yes "$reference"
           cosign verify --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com "$reference"
