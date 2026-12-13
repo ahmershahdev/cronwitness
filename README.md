@@ -1,8 +1,14 @@
-# CronWitness
+<!-- markdownlint-disable MD033 -->
+<h1 align="center">
+  <img src="docs/assets/cronwitness-logo.png" width="128" alt="CronWitness clock and check mark"><br>
+  CronWitness
+</h1>
+<!-- markdownlint-enable MD033 -->
 
 Checks that scheduled jobs did their work, not only that they exited with zero.
 
 [Latest release](https://github.com/ahmershahdev/cronwitness/releases/latest) · [Installation](docs/install.md)
+· [Wiki](https://github.com/ahmershahdev/cronwitness/wiki)
 
 ## The problem
 
@@ -115,8 +121,66 @@ in `CRONWITNESS_WEBHOOK_TOKEN` requires an HTTPS endpoint.
 
 ## Stack
 
-Python 3.13, FastAPI, Kopf, Pydantic, SQLAlchemy, Alembic, TimescaleDB, uv, TypeScript, React, Headlamp plugin SDK,
-Helm, kind, GitHub Actions.
+| Component | Stack |
+| --- | --- |
+| Controller and checks | Python 3.13, Kopf, Pydantic, PostgreSQL, MySQL, S3, HTTP |
+| History and API | TimescaleDB, SQLAlchemy, Alembic, FastAPI |
+| Headlamp plugin | TypeScript, React, Headlamp plugin SDK, Playwright |
+| Packaging and verification | Helm, kind, uv, npm, GitHub Actions, Sigstore |
+
+## Headlamp screenshots
+
+<!-- markdownlint-disable MD033 -->
+<table>
+  <tr><th>Witnessed CronJobs</th><th>Run history</th></tr>
+  <tr>
+    <td><img src="docs/assets/cronwitness-witnesses.png" width="480" alt="Witness list and most recent verdict"></td>
+    <td><img src="docs/assets/cronwitness-run-history.png" width="480" alt="Run history for a zero-row export"></td>
+  </tr>
+  <tr><th>Confirmed check</th><th>CronJob detail panel</th></tr>
+  <tr>
+    <td><img src="docs/assets/cronwitness-confirmed.png" width="480" alt="Confirmed run check with three rows"></td>
+    <td><img src="docs/assets/cronwitness-cronjob.png" width="480" alt="Verdict on the built-in CronJob page"></td>
+  </tr>
+</table>
+<!-- markdownlint-enable MD033 -->
+
+The screenshots use a local sample export with synthetic data.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    CronJob --> Job
+    Job --> Operator
+    Witness --> Operator
+    Operator --> Checks[SQL, object storage, HTTP]
+    Checks --> Operator
+    Operator --> Status[Witness status and Kubernetes events]
+    Operator --> History[(Optional TimescaleDB)]
+    Operator --> Metrics[Metrics and webhook]
+    Status --> Headlamp
+    History --> API[Read-only history API]
+```
+
+The TimescaleDB hypertable uses the Witness UID, completion time, and Job UID as its composite key.
+The operator records the Kubernetes object identities with the serialized run result.
+
+```mermaid
+erDiagram
+    WITNESS_RUNS {
+        text witness_uid PK
+        timestamp finished_at PK
+        text job_uid PK
+        text namespace
+        text witness_name
+        text cron_job_name
+        text cron_job_uid
+        jsonb result
+    }
+```
+
+## Packages
 
 Find the [CronWitness Helm chart](https://artifacthub.io/packages/helm/cronwitness/cronwitness) and
 [Headlamp plugin](https://artifacthub.io/packages/headlamp/cronwitness-headlamp/cronwitness) on Artifact Hub.
