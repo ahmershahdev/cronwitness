@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { setTimeout } from "node:timers/promises";
 
-const base = new URL(process.env.SITE_URL ?? "http://cronwitness-site-preview:8080/");
+assert.ok(process.env.SITE_URL, "Pass the isolated website URL to the smoke container");
+const base = new URL(process.env.SITE_URL);
 assert.ok(["cronwitness-site-preview", "127.0.0.1", "localhost"].includes(base.hostname),
   "Load checks require an isolated test origin");
 const request = (path, options) => fetch(new URL(path, base), options);

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
-const base = new URL(process.env.SITE_URL ?? "http://cronwitness-site-preview:8080/");
+assert.ok(process.env.SITE_URL, "Pass the website URL to the browser container");
+const base = new URL(process.env.SITE_URL);
 const name = process.env.BROWSER_PERSONA ?? "operator";
 const viewports = {
   operator: { width: 1440, height: 900 },
