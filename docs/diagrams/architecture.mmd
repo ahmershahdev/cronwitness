@@ -1,0 +1,11 @@
+flowchart LR
+    CronJob --> Job
+    Job --> Operator["CronWitness operator"]
+    Witness --> Operator
+    Operator --> Checks["SQL, object storage, HTTP"]
+    Checks --> Operator
+    Operator --> Status["Witness status and Kubernetes events"]
+    Operator --> History[("Optional TimescaleDB")]
+    Operator --> Metrics["Metrics and webhook"]
+    Status --> Headlamp["Headlamp plugin"]
+    History --> API["Read-only history API"]

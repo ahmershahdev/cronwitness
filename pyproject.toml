@@ -24,6 +24,7 @@ dependencies = [
 ]
 
 [project.urls]
+Homepage = "https://cronwitness.ahmershah.dev/"
 Repository = "https://github.com/ahmershahdev/cronwitness"
 "Maintainer website" = "https://ahmershah.dev"
 
