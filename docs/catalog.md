@@ -1,0 +1,11 @@
+# Artifact Hub catalog
+
+The Helm chart is published to an OCI repository. The Headlamp metadata points to the v1.0.0 release archive
+and its SHA-256 checksum.
+
+| Catalog kind | Repository URL | Branch |
+| --- | --- | --- |
+| Helm charts | `oci://ghcr.io/ahmershahdev/charts/cronwitness` | Chart version tag |
+| Headlamp plugins | `https://github.com/ahmershahdev/cronwitness/catalog/headlamp` | `main` |
+
+The [installation guide](install.md) and [Headlamp guide](headlamp.md) cover direct installation.
