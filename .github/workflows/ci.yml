@@ -157,6 +157,7 @@ jobs:
           globs: ""
       - uses: docker://rhysd/actionlint:1.7.12
       - run: bash scripts/test-artifacthub-registration.sh
+      - run: bash scripts/test-chart-publication.sh
       - name: Validate Prometheus alert rules
         run: >-
           docker run --rm --volume "$PWD/monitoring:/rules:ro" --entrypoint /bin/promtool
