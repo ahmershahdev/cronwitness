@@ -1,0 +1,40 @@
+name: cronwitness
+displayName: CronWitness
+version: "1.0.2"
+createdAt: "2026-12-13T18:19:02Z"
+description: View CronWitness verdicts, run history and output measurements in Headlamp.
+license: Apache-2.0
+homeURL: https://github.com/ahmershahdev/cronwitness
+logoURL: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-headlamp-logo.png
+keywords:
+  - cronjob
+  - headlamp
+  - observability
+links:
+  - name: Helm chart
+    url: https://artifacthub.io/packages/helm/cronwitness/cronwitness
+  - name: Installation guide
+    url: https://github.com/ahmershahdev/cronwitness/blob/main/docs/headlamp.md
+  - name: Sigstore verification bundle
+    url: https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.2/cronwitness-1.0.2.tar.gz.sigstore.json
+  - name: Release notes
+    url: https://github.com/ahmershahdev/cronwitness/releases/tag/v1.0.2
+install: |
+  In Headlamp Desktop, open **Plugin Catalog** and allow community plugins to appear.
+  Select **CronWitness**, install it, and open **CronWitness** in your cluster sidebar.
+  For an in-cluster setup, verify and extract the release archive using the installation guide.
+changes:
+  - kind: security
+    description: Update Headlamp tooling dependencies and remove the unused legacy crypto fallback.
+  - kind: changed
+    description: Add versioned installation guidance and a distinct plugin logo.
+screenshots:
+  - title: Witnessed CronJobs and their latest verdicts
+    url: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-witnesses.png
+  - title: Output measurements, run history and check details
+    url: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-run-history.png
+annotations:
+  headlamp/plugin/archive-url: "https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.2/cronwitness-1.0.2.tar.gz"
+  headlamp/plugin/archive-checksum: "sha256:9aef653d252fd38cd7803452a8337dc259915648f89013a248538be0bb8f8ec2"
+  headlamp/plugin/version-compat: "0.46.0"
+  headlamp/plugin/distro-compat: "in-cluster,web"
