@@ -1,5 +1,7 @@
 import os
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from threading import Barrier
 from uuid import uuid4
 
 import pytest
@@ -54,6 +56,18 @@ def test_timescale_history_is_deduplicated_and_scoped() -> None:
         latest = store.latest_witnesses(namespace="exports", limit=1)
         assert latest[0].identity == identity
         assert latest[0].run == healthy
+        shared = WitnessIdentity(str(uuid4()), "exports", "race-fixture", "export")
+        barrier = Barrier(3, timeout=10)
+
+        def save_simultaneously(run: Run) -> list[Run]:
+            barrier.wait()
+            return store.save(shared, [run])
+
+        with ThreadPoolExecutor(max_workers=3) as workers:
+            winners = list(workers.map(save_simultaneously, [healthy, conflicting, healthy]))
+        assert winners[0] in ([healthy], [conflicting])
+        assert all(result == winners[0] for result in winners)
+        assert store.history(shared.uid) == winners[0]
         with engine.connect() as connection:
             assert connection.scalar(
                 text(
