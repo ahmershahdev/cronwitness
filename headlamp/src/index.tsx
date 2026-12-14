@@ -15,6 +15,8 @@ import {
   Stack,
   TextField,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -27,32 +29,42 @@ import { witnessDetailsRoute, witnessDetailsUrl, witnessListRoute } from './rout
 import { Witness } from './witness';
 
 const verdicts = ['Confirmed', 'Doubtful', 'Contradicted', 'Unverified', 'Pending', 'No runs'] as const;
-const columns: TableColumn<WitnessRow>[] = [
-  {
-    header: 'CronJob',
-    accessorKey: 'cronJob',
-    Cell: ({ row: { original } }) => (
-      <Button
-        component={Link}
-        to={witnessDetailsUrl(original.namespace, original.name)}
-        variant="text"
-        size="small"
-        sx={{ textTransform: 'none', textAlign: 'start', overflowWrap: 'anywhere' }}
-      >
+const jobColumn: TableColumn<WitnessRow> = {
+  header: 'CronJob',
+  accessorKey: 'cronJob',
+  Cell: ({ row: { original } }) => (
+    <Button
+      component={Link}
+      to={witnessDetailsUrl(original.namespace, original.name)}
+      variant="text"
+      size="small"
+      sx={{ textTransform: 'none', textAlign: 'start', overflowWrap: 'anywhere' }}
+    >
+      <Box component="span">
         {original.cronJob}
-      </Button>
-    ),
-  },
+        <Typography component="span" variant="caption" color="text.secondary"
+          sx={{ display: { xs: 'block', sm: 'none' } }}>
+          {original.namespace}/{original.name}
+        </Typography>
+      </Box>
+    </Button>
+  ),
+};
+const verdictColumn: TableColumn<WitnessRow> = {
+  header: 'Latest verdict',
+  accessorKey: 'verdict',
+  Cell: ({ row: { original } }) => <VerdictBadge verdict={original.verdict} />,
+};
+const compactColumns = [jobColumn, verdictColumn];
+const columns: TableColumn<WitnessRow>[] = [
+  jobColumn,
   { header: 'Namespace', accessorKey: 'namespace' },
   { header: 'Witness', accessorKey: 'name' },
-  {
-    header: 'Latest verdict',
-    accessorKey: 'verdict',
-    Cell: ({ row: { original } }) => <VerdictBadge verdict={original.verdict} />,
-  },
+  verdictColumn,
 ];
 
 function WitnessOverview({ rows }: { rows: WitnessRow[] }) {
+  const compact = useMediaQuery(useTheme().breakpoints.down('sm'));
   const [query, setQuery] = useState('');
   const [verdict, setVerdict] = useState('');
   const visible = filterWitnessRows(rows, query, verdict);
@@ -136,7 +148,7 @@ function WitnessOverview({ rows }: { rows: WitnessRow[] }) {
           </Stack>
         ) : (
           <Table
-            columns={columns}
+            columns={compact ? compactColumns : columns}
             data={visible}
             enableRowSelection={false}
             enableGlobalFilter={false}
