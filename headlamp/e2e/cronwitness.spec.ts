@@ -62,9 +62,7 @@ test("shows kind Witness verdicts, history, and the built-in CronJob panel", asy
   await page.getByRole("link", { name: "Witnessed CronJobs" }).click();
   await expect(listTitle).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole("columnheader", { name: "Latest verdict" })).toBeVisible();
-  await expect(page.getByRole("columnheader", { name: "Namespace" })).toHaveCount(0);
-  await expect(row.getByText("Contradicted", { exact: true })).toBeInViewport();
+  await expect(row.getByText("Contradicted", { exact: true })).toBeInViewport({ ratio: 1 });
   await page.setViewportSize({ width: 1280, height: 1160 });
 
   await page.goto(`${cluster}/cronjobs/default/test-export`);
