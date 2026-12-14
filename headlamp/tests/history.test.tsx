@@ -11,7 +11,9 @@ import { RunHistory } from "../src/history";
 import type { WitnessRun } from "../src/model";
 
 vi.mock("../src/witness", () => ({ Witness: {} }));
+vi.mock("../src/routes", () => ({ witnessListUrl: () => "/cronwitness" }));
 vi.mock("recharts", () => ({
+  CartesianGrid: () => null,
   Line: () => null,
   LineChart: () => null,
   ResponsiveContainer: () => null,
@@ -54,6 +56,9 @@ test("shows both outcomes and switches the visible check details", () => {
       ]}
     />
   );
+  const latest = screen.getByRole("region", { name: "Latest recorded run" });
+  within(latest).getByText("Complete");
+  within(latest).getByText("Contradicted");
   const row = screen.getByRole("row", { name: /silent-failure/ });
   within(row).getByText("Complete");
   within(row).getByText("Contradicted");
@@ -69,6 +74,6 @@ test("shows both outcomes and switches the visible check details", () => {
 
 test("shows an empty state when the Witness has no runs", () => {
   render(<RunHistory runs={[]} />);
-  screen.getByText("No recorded runs.");
+  within(screen.getByRole("alert")).getByText("No recorded runs yet.");
   expect(screen.queryByRole("table")).toBeNull();
 });

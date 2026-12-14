@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("shows kind Witness verdicts, history, and the built-in CronJob panel", async ({
   page,
-}) => {
+}, testInfo) => {
   const context = process.env.CRONWITNESS_BROWSER_CONTEXT;
   const token = process.env.CRONWITNESS_BROWSER_TOKEN;
   if (!context || !token)
@@ -20,23 +20,44 @@ test("shows kind Witness verdicts, history, and the built-in CronJob panel", asy
     await page.goto(`${cluster}/cronwitness`);
   }
   await expect(listTitle).toBeVisible();
+  await expect(page.getByRole("region", { name: "Witness overview" })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("headlamp-overview.png"), fullPage: true, animations: "disabled" });
   const row = page
     .getByRole("row")
     .filter({ has: page.getByRole("link", { name: "test-export" }) });
   await expect(row.getByText("Contradicted", { exact: true })).toBeVisible();
+  const search = page.getByRole("textbox", { name: "Search witnessed CronJobs" });
+  await search.fill("job-does-not-exist");
+  await expect(row).toHaveCount(0);
+  await expect(page.getByText("No witnessed CronJobs match these filters.")).toBeVisible();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(row).toBeVisible();
+  await page.getByRole("combobox", { name: "Output verdict" }).click();
+  await page.getByRole("option", { name: "Confirmed", exact: true }).click();
+  await expect(row).toHaveCount(0);
+  await page.getByRole("combobox", { name: "Output verdict" }).click();
+  await page.getByRole("option", { name: "Contradicted", exact: true }).click();
+  await expect(row).toBeVisible();
   await row.getByRole("link", { name: "test-export" }).click();
 
   await expect(page.getByText("Output trend", { exact: true })).toBeVisible();
   await expect(page.getByRole("table", { name: "Run history" })).toBeVisible();
+  const latest = page.getByRole("region", { name: "Latest recorded run" });
+  await expect(latest.getByText("Complete", { exact: true })).toBeVisible();
+  await expect(latest.getByText("Contradicted", { exact: true })).toBeVisible();
   await expect(
     page.getByText("Check details for test-export-silent-failure", {
       exact: true,
     })
   ).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("headlamp-details.png"), fullPage: true, animations: "disabled" });
   await page.getByRole("button", { name: "test-export-healthy" }).click();
   await expect(
     page.getByText("Check details for test-export-healthy", { exact: true })
   ).toBeVisible();
+
+  await page.getByRole("link", { name: "Witnessed CronJobs" }).click();
+  await expect(listTitle).toBeVisible();
 
   await page.goto(`${cluster}/cronjobs/default/test-export`);
   await expect(

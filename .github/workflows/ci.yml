@@ -116,6 +116,11 @@ jobs:
       - run: npm run browser:install
         working-directory: headlamp
       - run: bash scripts/test-headlamp.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: headlamp-views
+          path: headlamp/test-results/**/headlamp-*.png
+          if-no-files-found: error
       - run: bash scripts/install-helm.sh
       - run: bash scripts/test-helm.sh
       - run: bash scripts/demo-kind.sh
