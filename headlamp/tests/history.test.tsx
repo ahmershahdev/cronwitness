@@ -74,6 +74,6 @@ test("shows both outcomes and switches the visible check details", () => {
 
 test("shows an empty state when the Witness has no runs", () => {
   render(<RunHistory runs={[]} />);
-  screen.getByText("No recorded runs.");
+  within(screen.getByRole("alert")).getByText("No recorded runs yet.");
   expect(screen.queryByRole("table")).toBeNull();
 });
