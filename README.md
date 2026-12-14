@@ -89,6 +89,9 @@ Select a screenshot to open it at full size. All screenshots use the [kind demo]
 [Engineering case study](https://ahmershah.dev/blogs/cronwitness-case-study-kubernetes-job-output) ·
 [A Row Count Has a Timestamp Too](https://ahmershah.dev/blogs/a-row-count-has-a-timestamp-too)
 
+On Artifact Hub, the [Helm chart][helm-catalog] installs the operator and the
+[Headlamp plugin][headlamp-catalog] displays the run evidence.
+
 The walkthrough uses a disposable kind fixture. It compares two completed Jobs in Headlamp
 and opens the recorded measurement for each. The [kind demo](docs/demo.md) reproduces the PostgreSQL checks.
 
@@ -229,7 +232,7 @@ in `CRONWITNESS_WEBHOOK_TOKEN` requires an HTTPS endpoint.
 ## Release status
 
 CronWitness has shipped v1 and completed all five milestones in the [roadmap](docs/roadmap.md).
-Find the [Helm chart](https://artifacthub.io/packages/helm/cronwitness/cronwitness) and
+Find the [Helm chart][helm-catalog] and
 [Headlamp plugin][headlamp-catalog] on Artifact Hub. See the [image guide](docs/images.md) for signed container
 images and SBOMs.
 
@@ -249,6 +252,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Report security problems as descr
 
 Copyright © 2026 Syed Ahmer Shah. Licensed under [Apache-2.0](LICENSE).
 
+[helm-catalog]: https://artifacthub.io/packages/helm/cronwitness/cronwitness
 [headlamp-catalog]: https://artifacthub.io/packages/headlamp/cronwitness-headlamp/cronwitness
 [headlamp-archive]: https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.4/cronwitness-1.0.4.tar.gz
 [headlamp-bundle]: https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.4/cronwitness-1.0.4.tar.gz.sigstore.json
