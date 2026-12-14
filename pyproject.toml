@@ -1,6 +1,6 @@
 [project]
 name = "cronwitness"
-version = "1.0.2"
+version = "1.0.3"
 description = "Verify the output of scheduled Kubernetes jobs"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"

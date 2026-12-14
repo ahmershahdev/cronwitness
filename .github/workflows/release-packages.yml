@@ -95,10 +95,10 @@ jobs:
             Select **CronWitness**, install it, and open **CronWitness** in your cluster sidebar.
             For an in-cluster setup, verify and extract the release archive using the installation guide.
           changes:
-            - kind: security
-              description: Update Headlamp tooling dependencies and remove the unused legacy crypto fallback.
             - kind: changed
-              description: Add versioned installation guidance and a distinct plugin logo.
+              description: Add a searchable overview, output verdict filters, and distinct Kubernetes and verification summaries.
+            - kind: changed
+              description: Improve run charts, visible check evidence, and responsiveness inside Headlamp.
           screenshots:
             - title: Witnessed CronJobs and their latest verdicts
               url: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-witnesses.png
@@ -124,7 +124,7 @@ jobs:
     needs: package
     concurrency: cronwitness-chart-publish
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: write
@@ -150,6 +150,19 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify the release image before publishing the chart
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME#v}"
+          identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/images.yml@$GITHUB_REF"
+          verify=(cosign verify --certificate-identity "$identity"
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$image")
+          for attempt in {1..60}; do
+            if "${verify[@]}" >/dev/null 2>&1; then exit 0; fi
+            sleep 12
+          done
+          "${verify[@]}"
       - name: Prepare and publish the signed Helm chart
         shell: bash
         env:

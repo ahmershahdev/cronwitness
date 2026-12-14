@@ -25,11 +25,11 @@ the operator checks its output and records a verdict alongside the Kubernetes jo
 
 ## Quick start
 
-Install chart `1.0.3` in the namespace containing the CronJobs you want to observe. It runs CronWitness `1.0.2`.
+Install chart `1.0.4` in the namespace containing the CronJobs you want to observe. It runs CronWitness `1.0.3`.
 
 ```sh
 helm upgrade --install cronwitness oci://ghcr.io/ahmershahdev/charts/cronwitness \
-  --version 1.0.3 --namespace default --wait
+  --version 1.0.4 --namespace default --wait
 ```
 
 Create a `Witness` in the release namespace and inspect its status with `kubectl get witnesses -n default`.
@@ -38,7 +38,7 @@ See the [installation guide](docs/install.md) for chart verification, credential
 
 ### Get the signed Headlamp plugin
 
-Install CronWitness `1.0.2` from the Headlamp catalog or download the archive to verify it yourself.
+Install CronWitness `1.0.3` from the Headlamp catalog or download the archive to verify it yourself.
 CronWitness was tested with Headlamp `0.46.0`.
 
 [Artifact Hub][headlamp-catalog] · [Signed archive][headlamp-archive] · [Sigstore bundle][headlamp-bundle] ·
@@ -239,6 +239,6 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Report security problems as descr
 Copyright © 2026 Syed Ahmer Shah. Licensed under [Apache-2.0](LICENSE).
 
 [headlamp-catalog]: https://artifacthub.io/packages/headlamp/cronwitness-headlamp/cronwitness
-[headlamp-archive]: https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.2/cronwitness-1.0.2.tar.gz
-[headlamp-bundle]: https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.2/cronwitness-1.0.2.tar.gz.sigstore.json
-[headlamp-checksum]: https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.2/cronwitness-1.0.2.tar.gz.sha256
+[headlamp-archive]: https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.3/cronwitness-1.0.3.tar.gz
+[headlamp-bundle]: https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.3/cronwitness-1.0.3.tar.gz.sigstore.json
+[headlamp-checksum]: https://github.com/ahmershahdev/cronwitness/releases/download/v1.0.3/cronwitness-1.0.3.tar.gz.sha256

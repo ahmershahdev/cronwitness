@@ -2,8 +2,8 @@ apiVersion: v2
 name: cronwitness
 description: Verify the output of scheduled Kubernetes jobs
 type: application
-version: 1.0.3
-appVersion: "1.0.2"
+version: 1.0.4
+appVersion: "1.0.3"
 home: https://github.com/ahmershahdev/cronwitness
 icon: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-logo.png
 sources:
@@ -16,9 +16,9 @@ annotations:
   artifacthub.io/license: Apache-2.0
   artifacthub.io/changes: |
     - kind: security
-      description: Use CronWitness v1.0.2 with private, non-storable history responses.
+      description: Update Python and Debian packages and remove bundled installer dependencies from the runtime.
     - kind: changed
-      description: Update installation, signature verification and troubleshooting links.
+      description: Publish CronWitness v1.0.3 alongside the redesigned Headlamp plugin.
   artifacthub.io/operator: "true"
   artifacthub.io/links: |
     - name: Installation guide
@@ -34,4 +34,4 @@ annotations:
       url: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-run-history.png
   artifacthub.io/images: |
     - name: cronwitness
-      image: ghcr.io/ahmershahdev/cronwitness:1.0.2
+      image: ghcr.io/ahmershahdev/cronwitness:1.0.3
