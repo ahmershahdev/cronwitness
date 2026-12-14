@@ -4,6 +4,7 @@ import { Alert, LinearProgress, List, ListItem, ListItemText, Typography } from 
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { cronJobWitnessRows } from './model';
+import { VerdictBadge } from './presentation';
 import { witnessDetailsUrl } from './routes';
 import { Witness } from './witness';
 
@@ -32,8 +33,8 @@ function CronJobWitnesses({
         <ListItem key={row.uid} disableGutters>
           <ListItemText
             primary={<Link to={witnessDetailsUrl(namespace, row.name, cluster)}>{row.name}</Link>}
-            secondary={row.verdict}
           />
+          <VerdictBadge verdict={row.verdict} />
         </ListItem>
       ))}
     </List>
