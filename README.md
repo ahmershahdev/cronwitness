@@ -82,6 +82,16 @@ the signed-in user's Kubernetes permissions.
 
 Select a screenshot to open it at full size. All screenshots use the [kind demo](docs/demo.md) fixtures.
 
+## Walkthrough and write-ups
+
+[Project page](https://ahmershah.dev/projects/cronwitness) ·
+[Narrated walkthrough (1:15)](https://ahmershah.dev/projects/cronwitness/walkthrough-720.mp4) ·
+[Engineering case study](https://ahmershah.dev/blogs/cronwitness-case-study-kubernetes-job-output) ·
+[A Row Count Has a Timestamp Too](https://ahmershah.dev/blogs/a-row-count-has-a-timestamp-too)
+
+The walkthrough uses a disposable kind fixture. It compares two completed Jobs in Headlamp
+and opens the recorded measurement for each. The [kind demo](docs/demo.md) reproduces the PostgreSQL checks.
+
 ## Architecture
 
 The namespace-scoped operator watches finished Jobs and runs the checks declared in their Witnesses.
