@@ -57,6 +57,14 @@ export function witnessRows(witnesses: WitnessData[]): WitnessRow[] {
   );
 }
 
+export function filterWitnessRows(rows: WitnessRow[], query: string, verdict: string) {
+  const search = query.trim().toLowerCase();
+  return rows.filter((row) =>
+    (!verdict || row.verdict === verdict) &&
+    [row.cronJob, row.namespace, row.name].some((value) => value.toLowerCase().includes(search))
+  );
+}
+
 export function cronJobWitnessRows(witnesses: WitnessData[], namespace: string, cronJob: string) {
   return witnessRows(
     witnesses.filter(
