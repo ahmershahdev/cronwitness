@@ -76,6 +76,7 @@ function OutputTrend({ runs }: { runs: WitnessRun[] }) {
             name={selected}
             stroke={theme.palette.primary.main}
             strokeWidth={2}
+            isAnimationActive={false}
           />
         </LineChart>
       </ResponsiveContainer>
