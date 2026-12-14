@@ -38,6 +38,11 @@ function OutputTrend({ runs }: { runs: WitnessRun[] }) {
   const options = [...new Set(runs.flatMap((run) => [...runMeasurements(run).keys()]))];
   if (!options.length) return null;
   const selected = options.includes(metric) ? metric : options[0];
+  const firstDay = new Date(runs[0].finishedAt).toDateString();
+  const spansDays = runs.some((run) => new Date(run.finishedAt).toDateString() !== firstDay);
+  const tickFormat = new Intl.DateTimeFormat(undefined, spansDays
+    ? { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
+    : { timeStyle: 'medium' });
 
   return (
     <Paper component="section" aria-label="Output trend" variant="outlined" sx={{ ...surface, p: 2.5 }}>
@@ -63,7 +68,7 @@ function OutputTrend({ runs }: { runs: WitnessRun[] }) {
           <CartesianGrid vertical={false} stroke={theme.palette.divider} strokeDasharray="4 4" />
           <XAxis dataKey="finishedAt" minTickGap={28} tickLine={false} axisLine={false}
             tick={{ fill: theme.palette.text.secondary, fontSize: 11 }}
-            tickFormatter={(value) => new Date(value).toLocaleTimeString(undefined, { timeStyle: 'medium' })} />
+            tickFormatter={(value) => tickFormat.format(new Date(value))} />
           <YAxis tickLine={false} axisLine={false} width={48}
             tick={{ fill: theme.palette.text.secondary, fontSize: 11 }} />
           <Tooltip labelFormatter={finishedLabel}
@@ -76,6 +81,7 @@ function OutputTrend({ runs }: { runs: WitnessRun[] }) {
             name={selected}
             stroke={theme.palette.primary.main}
             strokeWidth={2}
+            isAnimationActive={false}
           />
         </LineChart>
       </ResponsiveContainer>

@@ -21,11 +21,11 @@ test("shows kind Witness verdicts, history, and the built-in CronJob panel", asy
   }
   await expect(listTitle).toBeVisible();
   await expect(page.getByRole("region", { name: "Witness overview" })).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath("headlamp-overview.png"), fullPage: true, animations: "disabled" });
   const row = page
     .getByRole("row")
-    .filter({ has: page.getByRole("link", { name: "test-export" }) });
+    .filter({ has: page.getByRole("link", { name: /^test-export/ }) });
   await expect(row.getByText("Contradicted", { exact: true })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("headlamp-overview.png"), fullPage: true, animations: "disabled" });
   const search = page.getByRole("textbox", { name: "Search witnessed CronJobs" });
   await search.fill("job-does-not-exist");
   await expect(row).toHaveCount(0);
@@ -40,7 +40,9 @@ test("shows kind Witness verdicts, history, and the built-in CronJob panel", asy
   await expect(row).toBeVisible();
   await row.getByRole("link", { name: "test-export" }).click();
 
-  await expect(page.getByText("Output trend", { exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 1160 });
+  const trend = page.getByRole("region", { name: "Output trend" });
+  await expect(trend.locator(".recharts-line-curve")).toBeVisible();
   await expect(page.getByRole("table", { name: "Run history" })).toBeVisible();
   const latest = page.getByRole("region", { name: "Latest recorded run" });
   await expect(latest.getByText("Complete", { exact: true })).toBeVisible();
@@ -56,12 +58,17 @@ test("shows kind Witness verdicts, history, and the built-in CronJob panel", asy
     page.getByText("Check details for test-export-healthy", { exact: true })
   ).toBeVisible();
 
+  await page.screenshot({ path: testInfo.outputPath("headlamp-confirmed.png"), fullPage: true, animations: "disabled" });
   await page.getByRole("link", { name: "Witnessed CronJobs" }).click();
   await expect(listTitle).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(row.getByText("Contradicted", { exact: true })).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1280, height: 1160 });
 
   await page.goto(`${cluster}/cronjobs/default/test-export`);
   await expect(
     page.getByRole("link", { name: "test-export", exact: true })
   ).toBeVisible();
   await expect(page.getByText("Contradicted", { exact: true })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("headlamp-cronjob.png"), fullPage: true, animations: "disabled" });
 });

@@ -5,7 +5,7 @@ CronWitness was tested with Headlamp 0.46.0. Download the plugin archive and its
 the corresponding `.tar.gz.sigstore.json` verification bundle.
 
 ```sh
-version=1.0.2
+version=1.0.3
 archive="cronwitness-$version.tar.gz"
 workflow=https://github.com/ahmershahdev/cronwitness/.github/workflows/release-packages.yml
 sha256sum --check "$archive.sha256"

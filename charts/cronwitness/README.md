@@ -42,7 +42,7 @@ metrics and scoped access to credentials.
 
 ## Release notes
 
-Chart v1.0.3 installs CronWitness v1.0.2. This release hardens history response caching and updates the package
-documentation. [Release notes and downloads](https://github.com/ahmershahdev/cronwitness/releases/tag/v1.0.2)
+Chart v1.0.4 installs CronWitness v1.0.3. This release updates the Python and Debian runtime and removes
+the unused Python installer. [Release notes and downloads](https://github.com/ahmershahdev/cronwitness/releases/tag/v1.0.3)
 
 [run-history]: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-run-history.png
