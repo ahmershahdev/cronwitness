@@ -96,9 +96,7 @@ jobs:
             For an in-cluster setup, verify and extract the release archive using the installation guide.
           changes:
             - kind: changed
-              description: Add a searchable overview, output verdict filters, and distinct Kubernetes and verification summaries.
-            - kind: changed
-              description: Improve run charts, visible check evidence, and responsiveness inside Headlamp.
+              description: Refresh the versioned plugin archive for the CronWitness 1.0.4 runtime release.
           screenshots:
             - title: Witnessed CronJobs and their latest verdicts
               url: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-witnesses.png

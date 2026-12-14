@@ -19,6 +19,9 @@ for architecture in amd64 arm64; do
   ' <<<"$manifest"
   sbom=$(jq -er '.layers[] | select(.annotations["in-toto.io/predicate-type"] == "https://spdx.dev/Document") | .digest' <<<"$manifest")
   tar -xOf "$archive" "blobs/sha256/${sbom#sha256:}" | jq -e '
-    .predicate.packages | length > 0 and all(.[]; (.name | ascii_downcase) != "pip")
+    .predicate.packages
+    | any(.[]; any(.externalRefs[]?; .referenceLocator | startswith("pkg:apk/alpine/")))
+      and any(.[]; .name == "cronwitness")
+      and all(.[]; (.name | ascii_downcase) != "pip")
   '
 done
