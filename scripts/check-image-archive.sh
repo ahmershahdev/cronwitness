@@ -12,8 +12,13 @@ for architecture in amd64 arm64; do
     '.manifests[] | select(.platform.os == "linux" and .platform.architecture == $arch) | .digest' <<<"$index")
   attestation=$(jq -er --arg image "$image" \
     '.manifests[] | select(.annotations["vnd.docker.reference.digest"] == $image) | .digest' <<<"$index")
-  tar -xOf "$archive" "blobs/sha256/${attestation#sha256:}" | jq -e '
+  manifest=$(tar -xOf "$archive" "blobs/sha256/${attestation#sha256:}")
+  jq -e '
     [.layers[].annotations["in-toto.io/predicate-type"] | strings]
     | any(. == "https://spdx.dev/Document") and any(startswith("https://slsa.dev/provenance/"))
+  ' <<<"$manifest"
+  sbom=$(jq -er '.layers[] | select(.annotations["in-toto.io/predicate-type"] == "https://spdx.dev/Document") | .digest' <<<"$manifest")
+  tar -xOf "$archive" "blobs/sha256/${sbom#sha256:}" | jq -e '
+    .predicate.packages | length > 0 and all(.[]; (.name | ascii_downcase) != "pip")
   '
 done
