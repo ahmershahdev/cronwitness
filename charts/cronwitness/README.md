@@ -42,7 +42,7 @@ metrics and scoped access to credentials.
 
 ## Release notes
 
-Chart v1.0.4 installs CronWitness v1.0.3. This release updates the Python and Debian runtime and removes
-the unused Python installer. [Release notes and downloads](https://github.com/ahmershahdev/cronwitness/releases/tag/v1.0.3)
+Chart v1.0.5 installs CronWitness v1.0.4 on a patched Alpine Linux runtime.
+[Release notes and downloads](https://github.com/ahmershahdev/cronwitness/releases/tag/v1.0.4)
 
 [run-history]: https://raw.githubusercontent.com/ahmershahdev/cronwitness/main/docs/assets/cronwitness-run-history.png

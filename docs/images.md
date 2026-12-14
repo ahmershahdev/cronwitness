@@ -12,7 +12,7 @@ Verify a versioned image by digest with Cosign and inspect its attached SBOM. Su
 the digest from the image workflow's summary.
 
 ```sh
-version=1.0.3
+version=1.0.4
 digest='<sha256 digest from the workflow>'
 reference="ghcr.io/ahmershahdev/cronwitness@$digest"
 cosign verify \
