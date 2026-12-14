@@ -46,17 +46,18 @@ CronWitness was tested with Headlamp `0.46.0`.
 
 ## Headlamp views
 
-The optional CronWitness plugin adds a sidebar entry, a run history page with output charts and check details,
-and a section on Headlamp's built-in CronJob page. Its views use the signed-in user's Kubernetes permissions.
-The operator performs the checks. The plugin reads their results from Witness status.
+Open **CronWitness** in Headlamp's sidebar to search Witnesses and filter them by output verdict.
+Open a Witness to compare measurements over time, see its Kubernetes result and inspect check evidence.
+Headlamp also shows the verdict on the built-in CronJob page. The plugin reads Witness status using
+the signed-in user's Kubernetes permissions.
 
 <!-- markdownlint-disable MD033 -->
 <table align="center">
   <tr>
     <td align="center">
       <a href="docs/assets/cronwitness-witnesses.png">
-        <img src="docs/assets/cronwitness-witnesses.png" width="375" alt="Witness list and most recent verdict">
-      </a><br><strong>Witness list</strong>
+        <img src="docs/assets/cronwitness-witnesses.png" width="375" alt="Witness overview with verdict counts and filters">
+      </a><br><strong>Witness overview</strong>
     </td>
     <td align="center">
       <a href="docs/assets/cronwitness-run-history.png">
@@ -68,7 +69,7 @@ The operator performs the checks. The plugin reads their results from Witness st
     <td align="center">
       <a href="docs/assets/cronwitness-confirmed.png">
         <img src="docs/assets/cronwitness-confirmed.png" width="375" alt="Confirmed check with three rows">
-      </a><br><strong>Check details</strong>
+      </a><br><strong>Confirmed check</strong>
     </td>
     <td align="center">
       <a href="docs/assets/cronwitness-cronjob.png">
