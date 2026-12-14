@@ -158,7 +158,7 @@ jobs:
           identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/images.yml@$GITHUB_REF"
           verify=(cosign verify --certificate-identity "$identity"
             --certificate-oidc-issuer https://token.actions.githubusercontent.com "$image")
-          for attempt in {1..60}; do
+          for ((attempt = 1; attempt <= 60; attempt++)); do
             if "${verify[@]}" >/dev/null 2>&1; then exit 0; fi
             sleep 12
           done
